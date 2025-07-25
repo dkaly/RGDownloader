@@ -9,7 +9,8 @@ app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
 
 # Rate limiting to prevent abuse
-limiter = Limiter(app, key_func=get_remote_address, default_limits=["10 per minute"])
+limiter = Limiter(key_func=get_remote_address, default_limits=["10 per minute"])
+limiter.init_app(app)
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
