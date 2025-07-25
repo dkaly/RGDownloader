@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, send_file, flash
+from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request
 import os
 import yt_dlp
 import uuid
@@ -30,6 +30,14 @@ def index():
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
+
+            @after_this_request
+            def cleanup(response):
+                try:
+                    os.remove(output_template)
+                except Exception as cleanup_error:
+                    app.logger.warning(f"Cleanup failed: {cleanup_error}")
+                return response
 
             return send_file(output_template, as_attachment=True)
 
