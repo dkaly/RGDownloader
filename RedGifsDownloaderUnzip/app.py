@@ -9,14 +9,13 @@ app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
 
 # Rate limiting to prevent abuse
-limiter = Limiter(key_func=get_remote_address, default_limits=["10 per minute"])
-limiter.init_app(app)
+limiter = Limiter(app, key_func=get_remote_address, default_limits=["10 per minute"])
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 @app.route('/', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("10 per minute")
 def index():
     if request.method == 'POST':
         url = request.form.get('url')
@@ -52,7 +51,7 @@ def index():
             flash(f"Error: {str(e)}")
             return redirect('/')
 
-    return render_template('index.html')
+    return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and its FAST 😎")
 
 @app.route('/terms')
 def terms():
@@ -66,4 +65,3 @@ if __name__ == '__main__':
     import os
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
-
