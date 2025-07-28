@@ -26,7 +26,7 @@ def index():
             flash("Please enter a valid video URL.")
             return redirect('/')
 
-        try:
+                try:
             video_id = str(uuid.uuid4())
             output_template = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
@@ -49,17 +49,14 @@ def index():
 
             return send_file(output_template, as_attachment=True)
 
-       except Exception as e:
-    error_message = """
-    Please make sure you copied the link from the RedGifs site.<br>
-    Press the "RedGifs" button on the Reddit post.<br>
-    Then once on the RedGifs site:<br>
-    - Press the 3 dots on the gif<br>
-    - Share<br>
-    - Copy Link
-    """
-    flash(error_message)
-    return redirect('/')
+        except Exception as e:
+            flash("Please make sure you copied the link from the RedGifs site.\n"
+                  "Press the \"RedGifs\" button on the reddit post\n"
+                  "Then once on the RedGifs site:\n"
+                  "- Press the 3 dots on the gif\n"
+                  "- Share\n"
+                  "- Copy Link")
+            return redirect('/')
 
 
     return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and its FAST 😎")
