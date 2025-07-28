@@ -24,6 +24,10 @@ def index():
             flash("Please enter a valid video URL.")
             return redirect('/')
 
+        if "redgifs.com/users" in url:
+            flash("Please make sure you paste the GIF link and not the user's profile link.")
+            return redirect('/')
+
         try:
             video_id = str(uuid.uuid4())
             output_template = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
