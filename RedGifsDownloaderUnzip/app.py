@@ -49,9 +49,18 @@ def index():
 
             return send_file(output_template, as_attachment=True)
 
-        except Exception as e:
-            flash(f"Error: {str(e)}")
-            return redirect('/')
+       except Exception as e:
+    error_message = """
+    Please make sure you copied the link from the RedGifs site.<br>
+    Press the "RedGifs" button on the Reddit post.<br>
+    Then once on the RedGifs site:<br>
+    - Press the 3 dots on the gif<br>
+    - Share<br>
+    - Copy Link
+    """
+    flash(error_message)
+    return redirect('/')
+
 
     return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and its FAST 😎")
 
