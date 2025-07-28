@@ -9,9 +9,7 @@ app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
 
 # Rate limiting to prevent abuse
-limiter = Limiter(key_func=get_remote_address, default_limits=["10 per minute"])
-limiter.init_app(app)
-
+limiter = Limiter(get_remote_address, app=app, default_limits=["10 per minute"])
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
@@ -26,7 +24,7 @@ def index():
             flash("Please enter a valid video URL.")
             return redirect('/')
 
-                try:
+        try:
             video_id = str(uuid.uuid4())
             output_template = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
@@ -50,14 +48,15 @@ def index():
             return send_file(output_template, as_attachment=True)
 
         except Exception as e:
-            flash("Please make sure you copied the link from the RedGifs site.\n"
-                  "Press the \"RedGifs\" button on the reddit post\n"
-                  "Then once on the RedGifs site:\n"
-                  "- Press the 3 dots on the gif\n"
-                  "- Share\n"
-                  "- Copy Link")
+            flash(
+                "Please make sure you copied the link from the RedGifs site.\n"
+                "Press the \"RedGifs\" button on the reddit post\n"
+                "Then once on the RedGifs site:\n"
+                "- Press the 3 dots on the gif\n"
+                "- Share\n"
+                "- Copy Link"
+            )
             return redirect('/')
-
 
     return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and its FAST 😎")
 
@@ -70,6 +69,5 @@ def dmca():
     return render_template('dmca.html')
 
 if __name__ == '__main__':
-    import os
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
