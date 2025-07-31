@@ -28,23 +28,31 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
+        output_template = None  # Initialize as None
+
         try:
             video_id = str(uuid.uuid4())
-            output_template = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
                 'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
-                'outtmpl': output_template,
+                'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
 
+            if os.path.exists(temp_path):
+                output_template = temp_path
+            else:
+                raise Exception("Download failed: output file not found.")
+
             @after_this_request
             def cleanup(response):
                 try:
-                    os.remove(output_template)
+                    if output_template and os.path.exists(output_template):
+                        os.remove(output_template)
                 except Exception as cleanup_error:
                     app.logger.warning(f"Cleanup failed: {cleanup_error}")
                 return response
@@ -62,7 +70,7 @@ def index():
             )
             return redirect('/')
 
-    return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and its FAST 😎")
+    return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and it's FAST 😎")
 
 @app.route('/terms')
 def terms():
