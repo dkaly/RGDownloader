@@ -11,6 +11,18 @@ app.secret_key = 'your-secret-key'  # Needed for flashing messages
 # Rate limiting to prevent abuse
 limiter = Limiter(get_remote_address, app=app, default_limits=["10 per minute"])
 
+# prevent bots looking for vulnerabilities
+@app.before_request
+def block_known_attacks():
+    blacklist = [
+        '.env', 'phpinfo', 'phpinfo.php',
+        'portal/.env', 'api/.env', 'app/.env', 'env/.env',
+        'new/.env.local', 'new/.env.production', 'new/.env.staging'
+    ]
+    path = request.path.lower()
+    if any(entry in path for entry in blacklist):
+        return "Access Denied", 403
+
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
