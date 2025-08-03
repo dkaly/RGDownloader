@@ -40,6 +40,10 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
+        if "pornhub.com" in url:
+            flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
+            return redirect('/')
+
         output_template = None  # Initialize as None
 
         try:
