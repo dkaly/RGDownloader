@@ -92,6 +92,10 @@ def terms():
 def dmca():
     return render_template('dmca.html')
 
+@app.route('/sitemap.xml')
+def sitemap():
+    return send_file(os.path.join('static', 'sitemap.xml'))
+
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
