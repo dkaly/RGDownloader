@@ -96,6 +96,10 @@ def dmca():
 def sitemap():
     return send_file(os.path.join('static', 'sitemap.xml'))
 
+@app.route('/robots.txt')
+def robots():
+    return send_file(os.path.join('static', 'robots.txt'))
+
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
