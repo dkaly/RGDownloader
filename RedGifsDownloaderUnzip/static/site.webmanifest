@@ -1,0 +1,14 @@
+{
+  "name": "RedGifs Downloader",
+  "short_name": "Downloader",
+  "icons": [
+    {
+      "src": "/static/favicon.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "display": "standalone"
+}
