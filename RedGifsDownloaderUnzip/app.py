@@ -104,6 +104,11 @@ def sitemap():
 def robots():
     return send_file(os.path.join('static', 'robots.txt'))
 
+#favicon redirect
+@app.route('/favicon.ico')
+def favicon():
+    return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
+
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
