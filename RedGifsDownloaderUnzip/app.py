@@ -17,7 +17,8 @@ def block_known_attacks():
     blacklist = [
         '.env', 'phpinfo', 'phpinfo.php',
         'portal/.env', 'api/.env', 'app/.env', 'env/.env',
-        'new/.env.local', 'new/.env.production', 'new/.env.staging'
+        'new/.env.local', 'new/.env.production', 'new/.env.staging',
+        'wlwmanifest.xml', 'xmlrpc.php', 'wp-includes'
     ]
     path = request.path.lower()
     if any(entry in path for entry in blacklist):
