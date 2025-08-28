@@ -52,8 +52,8 @@ def index():
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
-                # Select MP4, cap resolution at 1080p, and video bitrate <= 2000kbps (~2Mbps)
-                'format': 'bestvideo[ext=mp4][height<=1080][vbr<=2000]+bestaudio[ext=m4a]/mp4',
+                # Try best mp4 up to 1080p and <=2000kbps, else fallback to best 1080p mp4
+                'format': 'bestvideo[ext=mp4][height<=1080][vbr<=2000]+bestaudio[ext=m4a]/mp4/best[ext=mp4][height<=1080]',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
             }
