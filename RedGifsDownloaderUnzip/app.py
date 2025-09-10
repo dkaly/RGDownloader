@@ -52,10 +52,16 @@ def index():
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
-                # Try best mp4 up to 1080p and <=2000kbps, else fallback to best 1080p mp4
-                'format': 'bestvideo[ext=mp4][height<=1080][vbr<=2000]+bestaudio[ext=m4a]/mp4/best[ext=mp4][height<=1080]',
+                'format': 'bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
+                'postprocessor_args': [
+                    '-c:v', 'libx264',    # re-encode with H.264
+                    '-preset', 'fast',    # faster encoding (balance speed/quality)
+                    '-b:v', '1500k',      # video bitrate cap (~1.5 Mbps, ~11MB/min)
+                    '-c:a', 'aac',        # re-encode audio
+                    '-b:a', '128k'        # audio bitrate cap
+                ]
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
