@@ -49,32 +49,38 @@ def index():
 
         try:
             video_id = str(uuid.uuid4())
-            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_orig.mp4")
+            final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
+            # Step 1: Download the original video (max 1080p)
             ydl_opts = {
                 'format': 'bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
-                'postprocessor_args': [
-                    '-c:v', 'libx264',    # re-encode with H.264
-                    '-preset', 'fast',    # faster encoding (balance speed/quality)
-                    '-b:v', '1500k',      # video bitrate cap (~1.5 Mbps, ~11MB/min)
-                    '-c:a', 'aac',        # re-encode audio
-                    '-b:a', '128k'        # audio bitrate cap
-                ]
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
 
-            if os.path.exists(temp_path):
-                output_template = temp_path
-            else:
+            if not os.path.exists(temp_path):
                 raise Exception("Download failed: output file not found.")
+
+            # Step 2: Compress with ffmpeg (H.265 + CRF mode)
+            os.system(
+                f'ffmpeg -i "{temp_path}" -c:v libx265 -preset fast -crf 28 '
+                f'-c:a aac -b:a 96k "{final_path}" -y'
+            )
+
+            if not os.path.exists(final_path):
+                raise Exception("Compression failed: output file not found.")
+
+            output_template = final_path
 
             @after_this_request
             def cleanup(response):
                 try:
+                    if os.path.exists(temp_path):
+                        os.remove(temp_path)  # remove original big file
                     if output_template and os.path.exists(output_template):
                         os.remove(output_template)
                 except Exception as cleanup_error:
@@ -112,7 +118,7 @@ def sitemap():
 def robots():
     return send_file(os.path.join('static', 'robots.txt'))
 
-#favicon redirect
+# favicon redirect
 @app.route('/favicon.ico')
 def favicon():
     return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
