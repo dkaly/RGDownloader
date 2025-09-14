@@ -48,26 +48,25 @@ def index():
         output_template = None  # Initialize as None
 
         try:
-            video_id = str(uuid.uuid4())
-            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+                video_id = str(uuid.uuid4())
+                temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
-            ydl_opts = {
-                'format': 'bestvideo[ext=mp4][height<=720][fps<=30]+bestaudio[ext=m4a]/best[ext=mp4][height<=720][fps<=30]',
-                'outtmpl': temp_path,
-                'merge_output_format': 'mp4',
-                'postprocessors': [{
-                    'key': 'FFmpegVideoConvertor',
-                    'preferedformat': 'mp4',
-                }],
-                'postprocessor_args': [
-                    '-vf', "scale='min(720,iw)':-2,fps=30",
-                    '-c:v', 'libx264',
-                    '-preset', 'fast',
-                    '-b:v', '1200k',
-                    '-c:a', 'aac',
-                    '-b:a', '128k'
-                ]
-            }
+                ydl_opts = {
+                    'format': 'bestvideo[ext=mp4][height<=720][fps<=30]+bestaudio[ext=m4a]/best[ext=mp4][height<=720][fps<=30]',
+                    'outtmpl': temp_path,
+                    'merge_output_format': 'mp4',
+                    'postprocessors': [
+                        {
+                            'key': 'FFmpegVideoConvertor',
+                            'preferedformat': 'mp4',
+                        },
+                        {
+                            'key': 'Exec',
+                            'exec_cmd': f'ffmpeg -i "{temp_path}" -vf "scale=min(720,iw):-2,fps=30" -c:v libx264 -preset fast -b:v 1200k -c:a aac -b:a 128k -y "{temp_path}.temp" && mv "{temp_path}.temp" "{temp_path}"',
+                            'when': 'post_process'
+                        }
+                    ]
+                }
 
 
 
