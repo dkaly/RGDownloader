@@ -55,23 +55,10 @@ def index():
                 'format': 'bestvideo[height<=720][fps<=30][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][fps<=30]',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
-                'postprocessors': [
-                    {
-                        'key': 'FFmpegVideoConvertor',
-                        'preferedformat': 'mp4',
-                    },
-                    {
-                        'key': 'FFmpegVideoConvertor',
-                        'preferedformat': 'mp4',
-                        'when': 'post_process',
-                        'postprocessors': [
-                            {
-                                'key': 'Exec',
-                                'exec_cmd': 'ffmpeg -i {} -vf "scale=min(720\\,iw):-2,fps=30" -c:v libx264 -preset fast -b:v 1200k -c:a aac -b:a 128k -y {}.temp && mv {}.temp {}'
-                            }
-                        ]
-                    }
-                ]
+                'postprocessors': [{
+                    'key': 'FFmpegVideoConvertor',
+                    'preferedformat': 'mp4',
+                }]
             }
 
 
