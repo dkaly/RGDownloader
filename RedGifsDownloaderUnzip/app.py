@@ -51,16 +51,17 @@ def index():
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
+            # yt-dlp + ffmpeg re-encode for smaller file sizes
             ydl_opts = {
                 'format': 'bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-c:v', 'libx264',    # re-encode with H.264
-                    '-preset', 'fast',    # faster encoding (balance speed/quality)
-                    '-b:v', '1500k',      # video bitrate cap (~1.5 Mbps, ~11MB/min)
-                    '-c:a', 'aac',        # re-encode audio
-                    '-b:a', '128k'        # audio bitrate cap
+                    '-c:v', 'libx264',     # re-encode to H.264 (lightweight & supported everywhere)
+                    '-preset', 'veryfast', # lower CPU usage
+                    '-crf', '28',          # controls quality/size (lower=better quality, larger size)
+                    '-c:a', 'aac',         # audio codec
+                    '-b:a', '96k'          # lower audio bitrate for smaller size
                 ]
             }
 
@@ -112,7 +113,7 @@ def sitemap():
 def robots():
     return send_file(os.path.join('static', 'robots.txt'))
 
-#favicon redirect
+# favicon redirect
 @app.route('/favicon.ico')
 def favicon():
     return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
