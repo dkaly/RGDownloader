@@ -56,12 +56,12 @@ def index():
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-c:v', 'libx264',           # re-encode with H.264
-                    '-preset', 'veryfast',       # balance speed/size
-                    '-crf', '28',                # quality/size tradeoff
-                    '-vf', "scale='min(720,iw)':-2,fps=30",  # max width 720px, keep aspect, 30fps
-                    '-c:a', 'aac',               # audio codec
-                    '-b:a', '96k'                # smaller audio bitrate
+                    '-vf', "scale='min(720,iw)':-2,fps=30",  # limit width to 720px and fps to 30
+                    '-c:v', 'libx264',
+                    '-preset', 'fast',
+                    '-b:v', '1200k',    # ~9 MB per minute
+                    '-c:a', 'aac',
+                    '-b:a', '128k'                # smaller audio bitrate
                 ]
             }
 
