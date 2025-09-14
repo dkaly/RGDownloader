@@ -55,15 +55,20 @@ def index():
                 'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
+                'postprocessors': [{
+                    'key': 'FFmpegVideoConvertor',
+                    'preferedformat': 'mp4',
+                }],
                 'postprocessor_args': [
-                    '-vf', "scale='min(720,iw)':-2,fps=30",  # limit width to 720px and fps to 30
+                    '-vf', "scale='min(720,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'fast',
-                    '-b:v', '1200k',    # ~9 MB per minute
+                    '-b:v', '1200k',
                     '-c:a', 'aac',
-                    '-b:a', '128k'                # smaller audio bitrate
+                    '-b:a', '128k'
                 ]
             }
+
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
