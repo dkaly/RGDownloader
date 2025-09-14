@@ -48,21 +48,22 @@ def index():
         output_template = None  # Initialize as None
 
         try:
-                video_id = str(uuid.uuid4())
-                temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            video_id = str(uuid.uuid4())
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
-                ydl_opts = {
-                    'format': 'bestvideo[height<=720][fps<=30][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][fps<=30]',
-                    'outtmpl': temp_path,
-                    'merge_output_format': 'mp4',
-                    'postprocessors': [{
-                        'key': 'FFmpegVideoConvertor',
-                        'preferedformat': 'mp4',
-                    }],
-                    'ffmpeg_location': '/usr/bin/ffmpeg'  # Ensure ffmpeg path is correct
-                }
-
-
+            ydl_opts = {
+                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
+                'outtmpl': temp_path,
+                'merge_output_format': 'mp4',
+                'postprocessor_args': [
+                    '-c:v', 'libx264',           # re-encode with H.264
+                    '-preset', 'veryfast',       # balance speed/size
+                    '-crf', '28',                # quality/size tradeoff
+                    '-vf', "scale='min(720,iw)':-2,fps=30",  # max width 720px, keep aspect, 30fps
+                    '-c:a', 'aac',               # audio codec
+                    '-b:a', '96k'                # smaller audio bitrate
+                ]
+            }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
@@ -94,7 +95,7 @@ def index():
             )
             return redirect('/')
 
-    return render_template('index.html', header_message="Site is being updated. Please be patient for a few minutes")
+    return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and it's FAST 😎")
 
 @app.route('/terms')
 def terms():
