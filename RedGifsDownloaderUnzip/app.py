@@ -51,17 +51,17 @@ def index():
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
-            # yt-dlp + ffmpeg re-encode for smaller file sizes
             ydl_opts = {
-                'format': 'bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/mp4',
+                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-c:v', 'libx264',     # re-encode to H.264 (lightweight & supported everywhere)
-                    '-preset', 'veryfast', # lower CPU usage
-                    '-crf', '28',          # controls quality/size (lower=better quality, larger size)
-                    '-c:a', 'aac',         # audio codec
-                    '-b:a', '96k'          # lower audio bitrate for smaller size
+                    '-c:v', 'libx264',           # re-encode with H.264
+                    '-preset', 'veryfast',       # balance speed/size
+                    '-crf', '28',                # quality/size tradeoff
+                    '-vf', "scale='min(720,iw)':-2,fps=30",  # max width 720px, keep aspect, 30fps
+                    '-c:a', 'aac',               # audio codec
+                    '-b:a', '96k'                # smaller audio bitrate
                 ]
             }
 
