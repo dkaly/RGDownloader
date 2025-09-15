@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, send_file, flash, a
 import os
 import yt_dlp
 import uuid
+import subprocess
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
@@ -49,33 +50,39 @@ def index():
 
         try:
             video_id = str(uuid.uuid4())
-            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            raw_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_raw.mp4")
+            compressed_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
+            # Step 1: Download with yt-dlp (no re-encode yet)
             ydl_opts = {
                 'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
-                'outtmpl': temp_path,
-                'merge_output_format': 'mp4',
-                'postprocessor_args': [
-                    '-c:v', 'libx264',           # re-encode with H.264
-                    '-preset', 'veryfast',       # balance speed/size
-                    '-crf', '28',                # quality/size tradeoff
-                    '-vf', "scale='min(720,iw)':-2,fps=30",  # max width 720px, keep aspect, 30fps
-                    '-c:a', 'aac',               # audio codec
-                    '-b:a', '96k'                # smaller audio bitrate
-                ]
+                'outtmpl': raw_path,
+                'merge_output_format': 'mp4'
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
 
-            if os.path.exists(temp_path):
-                output_template = temp_path
-            else:
+            if not os.path.exists(raw_path):
                 raise Exception("Download failed: output file not found.")
+
+            # Step 2: Compress with ffmpeg
+            subprocess.run([
+                "ffmpeg", "-i", raw_path,
+                "-vf", "scale='min(720,iw)':-2,fps=30",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
+                "-c:a", "aac", "-b:a", "96k",
+                "-y", compressed_path
+            ], check=True)
+
+            # Serve compressed file
+            output_template = compressed_path
 
             @after_this_request
             def cleanup(response):
                 try:
+                    if os.path.exists(raw_path):
+                        os.remove(raw_path)
                     if output_template and os.path.exists(output_template):
                         os.remove(output_template)
                 except Exception as cleanup_error:
@@ -85,6 +92,7 @@ def index():
             return send_file(output_template, as_attachment=True)
 
         except Exception as e:
+            app.logger.error(f"Error: {e}")
             flash(
                 "Please make sure you copied the link from the RedGifs site.\n"
                 "Press the \"RedGifs\" button on the reddit post\n"
