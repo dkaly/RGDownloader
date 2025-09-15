@@ -70,8 +70,8 @@ def index():
             subprocess.run([
                 "ffmpeg", "-i", raw_path,
                 "-vf", "scale='min(720,iw)':-2,fps=30",
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30",
-                "-c:a", "aac", "-b:a", "96k",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+                "-c:a", "aac", "-b:a", "128k",
                 "-y", compressed_path
             ], check=True)
 
