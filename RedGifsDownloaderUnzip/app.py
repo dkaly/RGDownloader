@@ -107,7 +107,11 @@ def index():
             )
             return redirect('/')
 
-    return render_template('index.html', header_message="🏆 The only working RedGifs downloader - and it's FAST 😎")
+     return render_template(
+        'index.html',
+        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎",
+        visits_today=visit_counts[str(date.today())]
+    )
 
 @app.route('/terms')
 def terms():
