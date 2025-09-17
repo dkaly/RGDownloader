@@ -4,6 +4,10 @@ import yt_dlp
 import uuid
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from datetime import date
+from collections import defaultdict
+
+visit_counts = defaultdict(int)
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
@@ -23,6 +27,10 @@ def block_known_attacks():
     path = request.path.lower()
     if any(entry in path for entry in blacklist):
         return "Access Denied", 403
+        # Track homepage visits only
+    if request.endpoint == "index" and request.method == "GET":
+        today = str(date.today())
+        visit_counts[today] += 1
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
