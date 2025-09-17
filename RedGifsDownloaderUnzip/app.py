@@ -27,10 +27,6 @@ def block_known_attacks():
     path = request.path.lower()
     if any(entry in path for entry in blacklist):
         return "Access Denied", 403
-        # Track homepage visits only
-    if request.endpoint == "index" and request.method == "GET":
-        today = str(date.today())
-        visit_counts[today] += 1
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
@@ -64,12 +60,12 @@ def index():
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-c:v', 'libx264',           # re-encode with H.264
-                    '-preset', 'veryfast',       # balance speed/size
-                    '-crf', '28',                # quality/size tradeoff
-                    '-vf', "scale='min(720,iw)':-2,fps=30",  # max width 720px, keep aspect, 30fps
-                    '-c:a', 'aac',               # audio codec
-                    '-b:a', '96k'                # smaller audio bitrate
+                    '-c:v', 'libx264',
+                    '-preset', 'veryfast',
+                    '-crf', '28',
+                    '-vf', "scale='min(720,iw)':-2,fps=30",
+                    '-c:a', 'aac',
+                    '-b:a', '96k'
                 ]
             }
 
@@ -78,12 +74,11 @@ def index():
 
             if os.path.exists(temp_path):
                 output_template = temp_path
-                # Increment daily download counter
+                # ✅ Increment daily download counter
                 today = str(date.today())
                 download_counts[today] += 1
             else:
                 raise Exception("Download failed: output file not found.")
-
 
             @after_this_request
             def cleanup(response):
