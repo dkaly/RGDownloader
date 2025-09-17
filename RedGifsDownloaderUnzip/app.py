@@ -49,11 +49,7 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-        if "pornhub.com" in url:
-            flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
-            return redirect('/')
-
-        if "youtube.com" in url:
+        if "pornhub.com" in url or "youtube.com" in url:
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
@@ -107,7 +103,7 @@ def index():
             )
             return redirect('/')
 
-     return render_template(
+    return render_template(
         'index.html',
         header_message="🏆 The only working RedGifs downloader - and it's FAST 😎",
         visits_today=visit_counts[str(date.today())]
