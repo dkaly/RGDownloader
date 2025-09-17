@@ -105,7 +105,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎   (PS: tiktoks work too)",
+        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎      (PS: tiktoks work too :D )",
         visits_today=visit_counts[str(date.today())]
     )
 
