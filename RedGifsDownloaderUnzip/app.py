@@ -45,6 +45,10 @@ def index():
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
+         if "youtube.com" in url:
+            flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
+            return redirect('/')
+
         output_template = None  # Initialize as None
 
         try:
