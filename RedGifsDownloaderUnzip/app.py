@@ -7,7 +7,7 @@ from flask_limiter.util import get_remote_address
 from datetime import date
 from collections import defaultdict
 
-visit_counts = defaultdict(int)
+download_counts = defaultdict(int)  # store daily downloads
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
@@ -78,8 +78,12 @@ def index():
 
             if os.path.exists(temp_path):
                 output_template = temp_path
+                # Increment daily download counter
+                today = str(date.today())
+                download_counts[today] += 1
             else:
                 raise Exception("Download failed: output file not found.")
+
 
             @after_this_request
             def cleanup(response):
@@ -106,7 +110,7 @@ def index():
     return render_template(
         'index.html',
         header_message="🏆 The only working RedGifs downloader - and it's FAST 😎      (PS: tiktoks work too :D )",
-        visits_today=visit_counts[str(date.today())]
+        downloads_today=download_counts[str(date.today())]
     )
 
 @app.route('/terms')
