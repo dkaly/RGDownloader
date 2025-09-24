@@ -74,7 +74,7 @@ def index():
 
             if os.path.exists(temp_path):
                 output_template = temp_path
-                # ✅ Increment daily download counter
+                #Increment daily download counter
                 today = str(date.today())
                 download_counts[today] += 1
             else:
