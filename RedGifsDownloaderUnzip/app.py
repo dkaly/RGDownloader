@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request, redirect, send_file, flash, Response
-import subprocess
+from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request
+import os
+import yt_dlp
 import uuid
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -27,6 +28,9 @@ def block_known_attacks():
     if any(entry in path for entry in blacklist):
         return "Access Denied", 403
 
+DOWNLOAD_DIR = "downloads"
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
 @app.route('/', methods=['GET', 'POST'])
 @limiter.limit("10 per minute")
 def index():
@@ -45,35 +49,49 @@ def index():
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
+        output_template = None  # Initialize as None
+
         try:
-            # Increment daily download counter
-            today = str(date.today())
-            download_counts[today] += 1
+            video_id = str(uuid.uuid4())
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
-            # Unique filename (for headers only)
-            video_id = str(uuid.uuid4())[:8]
-            filename = f"download_{video_id}.mp4"
+            ydl_opts = {
+                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
+                'outtmpl': temp_path,
+                'merge_output_format': 'mp4',
+                'postprocessor_args': [
+                    '-c:v', 'libx264',
+                    '-preset', 'veryfast',
+                    '-crf', '28',
+                    '-vf', "scale='min(720,iw)':-2,fps=30",
+                    '-c:a', 'aac',
+                    '-b:a', '96k'
+                ]
+            }
 
-            # yt-dlp → ffmpeg pipeline (no temp files)
-            command = (
-                f"yt-dlp -f 'bv*[height<=720][fps<=30]+ba/b[height<=720][fps<=30]' -o - {url} "
-                f"| ffmpeg -i pipe:0 "
-                f"-vf \"scale='min(720,iw)':-2,fps=30\" "
-                f"-c:v libx264 -preset ultrafast -crf 30 "
-                f"-c:a aac -b:a 96k "
-                f"-f mp4 pipe:1"
-            )
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                ydl.download([url])
 
-            process = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)
+            if os.path.exists(temp_path):
+                output_template = temp_path
+                #Increment daily download counter
+                today = str(date.today())
+                download_counts[today] += 1
+            else:
+                raise Exception("Download failed: output file not found.")
 
-            return Response(
-                process.stdout,
-                mimetype="video/mp4",
-                headers={"Content-Disposition": f"attachment; filename={filename}"}
-            )
+            @after_this_request
+            def cleanup(response):
+                try:
+                    if output_template and os.path.exists(output_template):
+                        os.remove(output_template)
+                except Exception as cleanup_error:
+                    app.logger.warning(f"Cleanup failed: {cleanup_error}")
+                return response
+
+            return send_file(output_template, as_attachment=True)
 
         except Exception as e:
-            app.logger.error(f"Error: {e}")
             flash(
                 "Please make sure you copied the link from the RedGifs site.\n"
                 "Press the \"RedGifs\" button on the reddit post\n"
@@ -86,7 +104,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎",
+        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎 ",
         downloads_today=download_counts[str(date.today())]
     )
 
@@ -100,18 +118,17 @@ def dmca():
 
 @app.route('/sitemap.xml')
 def sitemap():
-    return send_file('static/sitemap.xml')
+    return send_file(os.path.join('static', 'sitemap.xml'))
 
 @app.route('/robots.txt')
 def robots():
-    return send_file('static/robots.txt')
+    return send_file(os.path.join('static', 'robots.txt'))
 
 # favicon redirect
 @app.route('/favicon.ico')
 def favicon():
-    return send_file('static/favicon.png', mimetype='image/png')
+    return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
 
 if __name__ == '__main__':
-    import os
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
