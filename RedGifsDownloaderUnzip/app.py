@@ -4,22 +4,16 @@ import yt_dlp
 import uuid
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from datetime import datetime
-import pytz
+from datetime import date
 from collections import defaultdict
 
-download_counts = defaultdict(int)
+download_counts = defaultdict(int)  # store daily downloads
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key'
+app.secret_key = 'your-secret-key'  # Needed for flashing messages
 
 # Rate limiting to prevent abuse
 limiter = Limiter(get_remote_address, app=app, default_limits=["10 per minute"])
-
-def today_est():
-    """Return today's date in EST as a string (YYYY-MM-DD)."""
-    est = pytz.timezone("US/Eastern")
-    return str(datetime.now(est).date())
 
 # prevent bots looking for vulnerabilities
 @app.before_request
@@ -55,24 +49,23 @@ def index():
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
-        output_template = None
+        output_template = None  # Initialize as None
 
         try:
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
-                'ffmpeg_location': '/usr/bin/ffmpeg',   # force system ffmpeg
-                'format': 'bestvideo+bestaudio/best',
+                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-vf', "scale='min(720,iw)':'min(1280,ih)',fps=30",
                     '-c:v', 'libx264',
-                    '-preset', 'fast',
-                    '-b:v', '1200k',
+                    '-preset', 'veryfast',
+                    '-crf', '28',
+                    '-vf', "scale='min(720,iw)':-2,fps=30",
                     '-c:a', 'aac',
-                    '-b:a', '128k'
+                    '-b:a', '96k'
                 ]
             }
 
@@ -81,7 +74,8 @@ def index():
 
             if os.path.exists(temp_path):
                 output_template = temp_path
-                today = today_est()
+                #Increment daily download counter
+                today = str(date.today())
                 download_counts[today] += 1
             else:
                 raise Exception("Download failed: output file not found.")
@@ -110,8 +104,8 @@ def index():
 
     return render_template(
         'index.html',
-        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎",
-        downloads_today=download_counts[today_est()]
+        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎 ",
+        downloads_today=download_counts[str(date.today())]
     )
 
 @app.route('/terms')
@@ -130,6 +124,7 @@ def sitemap():
 def robots():
     return send_file(os.path.join('static', 'robots.txt'))
 
+# favicon redirect
 @app.route('/favicon.ico')
 def favicon():
     return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
