@@ -45,7 +45,7 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-         if "pornhub.com" in url or "youtube.com" in url:
+        if "pornhub.com" in url or "youtube.com" in url:
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
@@ -66,9 +66,13 @@ def index():
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
 
-            if not os.path.exists(raw_path):
-                
+            if os.path.exists(raw_path):
+                # Increment daily download counter
+                today = str(date.today())
+                download_counts[today] += 1
+            else:
                 raise Exception("Download failed: output file not found.")
+
 
             # Step 2: Compress with ffmpeg
             subprocess.run([
