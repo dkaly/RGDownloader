@@ -1,12 +1,11 @@
-from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request
-import os
-import yt_dlp
+from flask import Flask, render_template, request, redirect, send_file, flash, Response
+import subprocess
 import uuid
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-import subprocess
 from datetime import date
 from collections import defaultdict
+
 download_counts = defaultdict(int)  # store daily downloads
 
 app = Flask(__name__)
@@ -28,9 +27,6 @@ def block_known_attacks():
     if any(entry in path for entry in blacklist):
         return "Access Denied", 403
 
-DOWNLOAD_DIR = "downloads"
-os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-
 @app.route('/', methods=['GET', 'POST'])
 @limiter.limit("10 per minute")
 def index():
@@ -49,55 +45,32 @@ def index():
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
-        output_template = None  # Initialize as None
-
         try:
-            video_id = str(uuid.uuid4())
-            raw_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_raw.mp4")
-            compressed_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            # Increment daily download counter
+            today = str(date.today())
+            download_counts[today] += 1
 
-            # Step 1: Download with yt-dlp (no re-encode yet)
-            ydl_opts = {
-                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
-                'outtmpl': raw_path,
-                'merge_output_format': 'mp4'
-            }
+            # Unique filename (for headers only)
+            video_id = str(uuid.uuid4())[:8]
+            filename = f"download_{video_id}.mp4"
 
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([url])
+            # yt-dlp → ffmpeg pipeline (no temp files)
+            command = (
+                f"yt-dlp -f 'bv*[height<=720][fps<=30]+ba/b[height<=720][fps<=30]' -o - {url} "
+                f"| ffmpeg -i pipe:0 "
+                f"-vf \"scale='min(720,iw)':-2,fps=30\" "
+                f"-c:v libx264 -preset ultrafast -crf 30 "
+                f"-c:a aac -b:a 96k "
+                f"-f mp4 pipe:1"
+            )
 
-            if os.path.exists(raw_path):
-                # Increment daily download counter
-                today = str(date.today())
-                download_counts[today] += 1
-            else:
-                raise Exception("Download failed: output file not found.")
+            process = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)
 
-
-            # Step 2: Compress with ffmpeg
-            subprocess.run([
-                "ffmpeg", "-i", raw_path,
-                "-vf", "scale='min(1080,iw)':-2,fps=30",
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30",
-                "-c:a", "aac", "-b:a", "96k",
-                "-y", compressed_path
-            ], check=True)
-
-            # Serve compressed file
-            output_template = compressed_path
-
-            @after_this_request
-            def cleanup(response):
-                try:
-                    if os.path.exists(raw_path):
-                        os.remove(raw_path)
-                    if output_template and os.path.exists(output_template):
-                        os.remove(output_template)
-                except Exception as cleanup_error:
-                    app.logger.warning(f"Cleanup failed: {cleanup_error}")
-                return response
-
-            return send_file(output_template, as_attachment=True)
+            return Response(
+                process.stdout,
+                mimetype="video/mp4",
+                headers={"Content-Disposition": f"attachment; filename={filename}"}
+            )
 
         except Exception as e:
             app.logger.error(f"Error: {e}")
@@ -113,7 +86,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎 ",
+        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎",
         downloads_today=download_counts[str(date.today())]
     )
 
@@ -127,17 +100,18 @@ def dmca():
 
 @app.route('/sitemap.xml')
 def sitemap():
-    return send_file(os.path.join('static', 'sitemap.xml'))
+    return send_file('static/sitemap.xml')
 
 @app.route('/robots.txt')
 def robots():
-    return send_file(os.path.join('static', 'robots.txt'))
+    return send_file('static/robots.txt')
 
 # favicon redirect
 @app.route('/favicon.ico')
 def favicon():
-    return send_file(os.path.join('static', 'favicon.png'), mimetype='image/png')
+    return send_file('static/favicon.png', mimetype='image/png')
 
 if __name__ == '__main__':
+    import os
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
