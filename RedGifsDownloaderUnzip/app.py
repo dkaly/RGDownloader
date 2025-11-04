@@ -51,17 +51,17 @@ def index():
 
         output_template = None  # Initialize as None
 
-       try:
+        try:
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
-        
+
             ydl_opts = {
                 'ffmpeg_location': '/usr/bin/ffmpeg',
                 'format': 'bestvideo[height<=1080]+bestaudio/best',
                 'outtmpl': temp_path,
                 'postprocessors': [{
                     'key': 'FFmpegVideoConvertor',
-                    'preferredformat': 'mp4',  # ✅ Correct spelling
+                    'preferredformat': 'mp4',
                 }],
                 'postprocessor_args': [
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
@@ -75,15 +75,14 @@ def index():
                 'prefer_ffmpeg': True,
                 'quiet': True,
             }
-        
+
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
-        
+
             if os.path.exists(temp_path):
                 output_template = temp_path
                 today = str(date.today())
                 download_counts[today] += 1
-
             else:
                 raise Exception("Download failed: output file not found.")
 
