@@ -56,23 +56,17 @@ def index():
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
-                'format': 'bestvideo[height<=1080]+bestaudio/best',
+                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
                 'outtmpl': temp_path,
-                'postprocessors': [{
-                    'key': 'FFmpegVideoConvertor',
-                    'preferredformat': 'mp4',
-                }],
+                'merge_output_format': 'mp4',
                 'postprocessor_args': [
-                    '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
-                    '-preset', 'superfast',
-                    '-crf', '27',
+                    '-preset', 'veryfast',
+                    '-crf', '28',
+                    '-vf', "scale='min(720,iw)':-2,fps=30",
                     '-c:a', 'aac',
-                    '-b:a', '128k',
-                    '-movflags', '+faststart'
-                ],
-                'prefer_ffmpeg': True,
-                'quiet': True,
+                    '-b:a', '96k'
+                ]
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -80,6 +74,7 @@ def index():
 
             if os.path.exists(temp_path):
                 output_template = temp_path
+                #Increment daily download counter
                 today = str(date.today())
                 download_counts[today] += 1
             else:
@@ -137,3 +132,4 @@ def favicon():
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
+
