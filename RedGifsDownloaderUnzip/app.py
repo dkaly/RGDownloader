@@ -56,7 +56,6 @@ def index():
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
             ydl_opts = {
-                'ffmpeg_location': '/usr/bin/ffmpeg',
                 'format': 'bestvideo[height<=1080]+bestaudio/best',
                 'outtmpl': temp_path,
                 'postprocessors': [{
