@@ -52,38 +52,41 @@ def index():
         output_template = None  # Initialize as None
 
         try:
-            video_id = str(uuid.uuid4())
-            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
-        
-            ydl_opts = {
-                'ffmpeg_location': '/usr/bin/ffmpeg',
-                'format': 'bestvideo[height<=1080]+bestaudio/best',
+             video_id = str(uuid.uuid4())
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
+            final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            
+            # Step 1: Download only
+            ydl_opts_download = {
+                'format': 'best[height<=1080]',
                 'outtmpl': temp_path,
-                'postprocessors': [{
-                    'key': 'FFmpegVideoConvertor',
-                    'preferedformat': 'mp4',
-                }],
-                'postprocessor_args': [
+                'quiet': True,
+            }
+            
+            with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
+                ydl.download([url])
+            
+            # Step 2: Compress with direct FFmpeg call
+            if os.path.exists(temp_path):
+                import subprocess
+                subprocess.run([
+                    'ffmpeg', '-i', temp_path,
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'superfast',
                     '-crf', '35',
-                    '-maxrate', '1000k',    # ← FORCE maximum bitrate
-                    '-bufsize', '2000k',    # ← Enforce bitrate limits
+                    '-maxrate', '1000k',
+                    '-bufsize', '2000k',
                     '-c:a', 'aac',
                     '-b:a', '64k',
                     '-movflags', '+faststart',
-                    '-y'                    # ← Overwrite without asking
-                ],
-                'prefer_ffmpeg': True,
-                'quiet': True,
-            }
-        
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([url])
-        
-            if os.path.exists(temp_path):
-                output_template = temp_path
+                    '-y',  # Overwrite
+                    final_path
+                ], check=True)
+                
+                # Clean up temp file
+                os.remove(temp_path)
+                output_template = final_path
                 today = str(date.today())
                 download_counts[today] += 1
             else:
