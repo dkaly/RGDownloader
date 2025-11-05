@@ -73,7 +73,7 @@ def index():
                     'ffmpeg', '-i', temp_path,
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
-                    '-preset', 'superfast',
+                    '-preset', 'ultrafast',
                     '-crf', '26',
                     '-maxrate', '1000k',
                     '-bufsize', '2000k',
