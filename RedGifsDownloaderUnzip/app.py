@@ -67,6 +67,8 @@ def index():
                 'noprogress': True,
                 'simulate': False,       # Make sure this is False for actual download
             }
+            # Show the video URL being processed
+            print(f"Downloading: {url}")
             
             with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
                 ydl.download([url])
@@ -91,6 +93,11 @@ def index():
                 stdout=subprocess.DEVNULL,  # ← Suppress stdout
                 stderr=subprocess.DEVNULL,  # ← Suppress stderr
                 check=True)
+                 # Get compressed file size
+                compressed_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
+                # Show the results
+                print(f"Original: {original_size:.1f}MB → Compressed: {compressed_size:.1f}MB")
+                print(f"Saved: {final_path}")
                 
                 # Clean up temp file
                 os.remove(temp_path)
