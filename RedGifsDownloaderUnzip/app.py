@@ -118,7 +118,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message="🏆 The only working RedGifs downloader - and it's FAST 😎 ",
+        header_message=" Please wait up to 12 seconds depending on internet speed. Due to increase in users my site has slowed down a little and I'm working on a fix. Thank you and enjoy :) ",
         downloads_today=download_counts[str(date.today())]
     )
 
