@@ -54,32 +54,39 @@ def index():
         try:
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
-
+        
             ydl_opts = {
-                'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4',
+                'ffmpeg_location': '/usr/bin/ffmpeg',
+                'format': 'bestvideo[height<=1080]+bestaudio/best',
                 'outtmpl': temp_path,
                 'merge_output_format': 'mp4',
+                'postprocessors': [{
+                    'key': 'FFmpegVideoConvertor',
+                    'preferredformat': 'mp4',
+                }],
                 'postprocessor_args': [
+                    '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
-                    '-preset', 'veryfast',
-                    '-crf', '28',
-                    '-vf', "scale='min(720,iw)':-2,fps=30",
+                    '-preset', 'superfast',
+                    '-crf', '27',
                     '-c:a', 'aac',
-                    '-b:a', '96k'
-                ]
+                    '-b:a', '128k',
+                    '-movflags', '+faststart'
+                ],
+                'prefer_ffmpeg': True,
+                'quiet': True,
             }
-
+        
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
-
+        
             if os.path.exists(temp_path):
                 output_template = temp_path
-                #Increment daily download counter
                 today = str(date.today())
                 download_counts[today] += 1
             else:
                 raise Exception("Download failed: output file not found.")
-
+        
             @after_this_request
             def cleanup(response):
                 try:
@@ -88,10 +95,12 @@ def index():
                 except Exception as cleanup_error:
                     app.logger.warning(f"Cleanup failed: {cleanup_error}")
                 return response
-
+        
             return send_file(output_template, as_attachment=True)
 
         except Exception as e:
+            import traceback
+            app.logger.error(traceback.format_exc())
             flash(
                 "Please make sure you copied the link from the RedGifs site.\n"
                 "Press the \"RedGifs\" button on the reddit post\n"
