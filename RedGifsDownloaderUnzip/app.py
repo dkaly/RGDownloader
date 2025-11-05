@@ -59,19 +59,21 @@ def index():
                 'ffmpeg_location': '/usr/bin/ffmpeg',
                 'format': 'bestvideo[height<=1080]+bestaudio/best',
                 'outtmpl': temp_path,
-                'merge_output_format': 'mp4',
                 'postprocessors': [{
                     'key': 'FFmpegVideoConvertor',
-                    'preferedformat': 'mp4',  # ✅ yt-dlp actually wants the misspelled key
+                    'preferedformat': 'mp4',
                 }],
                 'postprocessor_args': [
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'superfast',
                     '-crf', '35',
+                    '-maxrate', '1000k',    # ← FORCE maximum bitrate
+                    '-bufsize', '2000k',    # ← Enforce bitrate limits
                     '-c:a', 'aac',
-                    '-b:a', '128k',
-                    '-movflags', '+faststart'
+                    '-b:a', '64k',
+                    '-movflags', '+faststart',
+                    '-y'                    # ← Overwrite without asking
                 ],
                 'prefer_ffmpeg': True,
                 'quiet': True,
