@@ -64,6 +64,7 @@ def index():
                 'no_warnings': True,     # Suppresses warnings
                 'noprogress': True,      # Suppresses progress bars
                 'no_color': True,        # Removes color codes
+                'noprogress': True,
                 'simulate': False,       # Make sure this is False for actual download
             }
             
@@ -74,7 +75,7 @@ def index():
             if os.path.exists(temp_path):
                 import subprocess
                 subprocess.run([
-                    'ffmpeg', '-i', temp_path,
+                    'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,  # 'panic' suppresses everything
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'ultrafast',
