@@ -82,7 +82,10 @@ def index():
                     '-movflags', '+faststart',
                     '-y',  # Overwrite
                     final_path
-                ], check=True)
+                ],
+                stdout=subprocess.DEVNULL,  # ← Suppress stdout
+                stderr=subprocess.DEVNULL,  # ← Suppress stderr
+                check=True)
                 
                 # Clean up temp file
                 os.remove(temp_path)
