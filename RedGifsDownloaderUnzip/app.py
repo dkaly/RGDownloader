@@ -60,7 +60,11 @@ def index():
             ydl_opts_download = {
                 'format': 'best[height<=1080]',
                 'outtmpl': temp_path,
-                'quiet': True,
+                'quiet': True,           # Suppresses all output
+                'no_warnings': True,     # Suppresses warnings
+                'noprogress': True,      # Suppresses progress bars
+                'no_color': True,        # Removes color codes
+                'simulate': False,       # Make sure this is False for actual download
             }
             
             with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
