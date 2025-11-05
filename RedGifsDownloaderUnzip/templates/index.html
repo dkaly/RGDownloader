@@ -156,37 +156,6 @@
     </div>
   </div>
 
-  <!-- popup for slow download -->
-  <script>
-  function showDownloadPopup() {
-      event.preventDefault();
-      document.getElementById('downloadPopup').style.display = 'block';
-  // Submit the form after a short delay so user sees the message -
-      setTimeout(() => {
-          event.target.submit();
-      }, 100);
-  }
-
- document.addEventListener('DOMContentLoaded', function() {
-      // Find the form by its position instead of ID
-      const form = document.querySelector('form[method="POST"]');
-      if (form) {
-          form.addEventListener('submit', showDownloadPopup);
-      }
-  });
-  </script>
-
-  <!-- PASTE THE POPUP HTML HERE -->
-  <div id="downloadPopup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px;">
-          <h3>Please Wait</h3>
-          <p>Please wait up to 12 seconds depending on your internet speed. Due to an increase in users my site has slowed down a little and I'm working on a fix. Thank you and enjoy :)</p>
-          <button style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;" 
-                  onclick="document.getElementById('downloadPopup').style.display = 'none'">
-              OK
-          </button>
-      </div>
-  </div>
   
 </body>
 </html>
