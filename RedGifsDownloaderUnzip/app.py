@@ -74,7 +74,7 @@ def index():
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'superfast',
-                    '-crf', '35',
+                    '-crf', '32',
                     '-maxrate', '1000k',
                     '-bufsize', '2000k',
                     '-c:a', 'aac',
