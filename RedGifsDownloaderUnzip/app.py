@@ -83,7 +83,7 @@ def index():
                     '-maxrate', '4000k',
                     '-bufsize', '8000k',
                     '-c:a', 'aac',
-                    '-b:a', '64k',
+                    '-b:a', '128k',
                     '-movflags', '+faststart',
                     '-y',  # Overwrite
                     final_path
