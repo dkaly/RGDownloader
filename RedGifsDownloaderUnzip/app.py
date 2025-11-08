@@ -57,9 +57,9 @@ def index():
             video_id = str(uuid.uuid4())
             output_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
             
-            # Download pre-compressed 1080p/30fps directly
+            # More flexible format selection
             ydl_opts = {
-                'format': 'best[height<=1080][fps<=30]',  # Force 1080p/30fps max
+                'format': 'best[height<=1080]',  # Just limit to 1080p max
                 'outtmpl': output_path,
                 'quiet': True,
                 'no_warnings': True,
@@ -73,6 +73,8 @@ def index():
                 output_template = output_path
                 today = str(date.today())
                 download_counts[today] += 1
+                
+                return send_file(output_template, as_attachment=True)
             else:
                 raise Exception("Download failed: output file not found.")
 
