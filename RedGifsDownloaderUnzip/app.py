@@ -6,6 +6,8 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from datetime import date
 from collections import defaultdict
+import subprocess         # here
+from flask import request #for mobile force compress
 
 download_counts = defaultdict(int)  # store daily downloads
 
@@ -51,7 +53,15 @@ def index():
 
         output_template = None  # Initialize as None
 
-        try:
+        def is_mobile_request():
+            user_agent = request.headers.get('User-Agent', '').lower()
+            mobile_indicators = [
+                'mobile', 'android', 'iphone', 'ipad', 'ipod',
+                'blackberry', 'webos', 'windows phone'
+            ]
+            return any(indicator in user_agent for indicator in mobile_indicators)
+
+       try:
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
             final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
@@ -60,12 +70,10 @@ def index():
             ydl_opts_download = {
                 'format': 'best[height<=1080]',
                 'outtmpl': temp_path,
-                'quiet': True,           # Suppresses all output
-                'no_warnings': True,     # Suppresses warnings
-                'noprogress': True,      # Suppresses progress bars
-                'no_color': True,        # Removes color codes
+                'quiet': True,
+                'no_warnings': True,
                 'noprogress': True,
-                'simulate': False,       # Make sure this is False for actual download
+                'no_color': True,
             }
             
             with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
@@ -73,24 +81,47 @@ def index():
             
             # Step 2: Compress with direct FFmpeg call
             if os.path.exists(temp_path):
-                import subprocess
-                subprocess.run([
-                    'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,  # 'panic' suppresses everything
-                    '-vf', "scale='min(1920,iw)':-2,fps=30",
-                    '-c:v', 'libx264',
-                    '-preset', 'ultrafast',
-                    '-crf', '26',
-                    '-maxrate', '6000k',
-                    '-bufsize', '12000k',
-                    '-c:a', 'aac',
-                    '-b:a', '128k',
-                    '-movflags', '+faststart',
-                    '-y',  # Overwrite
-                    final_path
-                ],
-                stdout=subprocess.DEVNULL,  # ← Suppress stdout
-                stderr=subprocess.DEVNULL,  # ← Suppress stderr
-                check=True)
+                # MOBILE COMPRESSION LOGIC GOES HERE
+                if is_mobile_request():
+                    # Mobile compression settings (faster + lighter)
+                    ffmpeg_args = [
+                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
+                        '-vf', "scale='min(1080,iw)':-2,fps=30",  # 720p max for mobile
+                        '-c:v', 'libx264',
+                        '-preset', 'ultrafast',
+                        '-crf', '28',           # 
+                        '-maxrate', '6000k',    # 
+                        '-bufsize', '12000k',
+                        '-c:a', 'aac',
+                        '-b:a', '128k',          #
+                        '-movflags', '+faststart',
+                        '-y',
+                        final_path
+                    ]
+                else:
+                    # Desktop compression settings (your existing settings)
+                    ffmpeg_args = [
+                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
+                        '-vf', "scale='min(1920,iw)':-2,fps=30",
+                        '-c:v', 'libx264',
+                        '-preset', 'ultrafast',
+                        '-crf', '26',
+                        '-maxrate', '6000k',
+                        '-bufsize', '12000k',
+                        '-c:a', 'aac',
+                        '-b:a', '128k',
+                        '-movflags', '+faststart',
+                        '-y',
+                        final_path
+                    ]
+                
+                # Run FFmpeg with the appropriate args
+                subprocess.run(
+                    ffmpeg_args,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=True
+                )
                 
                 # Clean up temp file
                 os.remove(temp_path)
