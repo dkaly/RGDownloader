@@ -6,8 +6,6 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from datetime import date
 from collections import defaultdict
-import subprocess         # here
-from flask import request #for mobile force compress
 
 download_counts = defaultdict(int)  # store daily downloads
 
@@ -47,34 +45,58 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-        if "pornhub.com" in url or "youtube.com" in url:  # ← Fixed: removed extra space
+        if "pornhub.com" in url or "youtube.com" in url:
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
-        output_template = None
-        
+        output_template = None  # Initialize as None
+
         try:
             video_id = str(uuid.uuid4())
-            output_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
+            final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
             
-            # More flexible format selection
-            ydl_opts = {
-                'format': 'best[height<=1080]',  # Just limit to 1080p max
-                'outtmpl': output_path,
-                'quiet': True,
-                'no_warnings': True,
+            # Step 1: Download only
+            ydl_opts_download = {
+                'format': 'best[height<=1080]',
+                'outtmpl': temp_path,
+                'quiet': True,           # Suppresses all output
+                'no_warnings': True,     # Suppresses warnings
+                'noprogress': True,      # Suppresses progress bars
+                'no_color': True,        # Removes color codes
                 'noprogress': True,
+                'simulate': False,       # Make sure this is False for actual download
             }
             
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
                 ydl.download([url])
             
-            if os.path.exists(output_path):
-                output_template = output_path
+            # Step 2: Compress with direct FFmpeg call
+            if os.path.exists(temp_path):
+                import subprocess
+                subprocess.run([
+                    'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,  # 'panic' suppresses everything
+                    '-vf', "scale='min(1920,iw)':-2,fps=30",
+                    '-c:v', 'libx264',
+                    '-preset', 'ultrafast',
+                    '-crf', '26',
+                    '-maxrate', '1000k',
+                    '-bufsize', '2000k',
+                    '-c:a', 'aac',
+                    '-b:a', '64k',
+                    '-movflags', '+faststart',
+                    '-y',  # Overwrite
+                    final_path
+                ],
+                stdout=subprocess.DEVNULL,  # ← Suppress stdout
+                stderr=subprocess.DEVNULL,  # ← Suppress stderr
+                check=True)
+                
+                # Clean up temp file
+                os.remove(temp_path)
+                output_template = final_path
                 today = str(date.today())
                 download_counts[today] += 1
-                
-                return send_file(output_template, as_attachment=True)
             else:
                 raise Exception("Download failed: output file not found.")
 
@@ -104,7 +126,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message=" Please wait up to 8 seconds depending on internet speed. Due to increase in users my site has slowed down a little and I'm working on a fix. Thank you and enjoy :) ",
+        header_message=" Please wait up to 12 seconds depending on internet speed. Due to increase in users my site has slowed down a little and I'm working on a fix. Thank you and enjoy :) ",
         downloads_today=download_counts[str(date.today())]
     )
 
