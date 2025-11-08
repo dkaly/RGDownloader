@@ -61,7 +61,7 @@ def index():
             ]
             return any(indicator in user_agent for indicator in mobile_indicators)
 
-       try:
+        try:
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
             final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
