@@ -47,85 +47,31 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-        if "pornhub.com" in url or "youtube.com" in url:
+         if "pornhub.com" in url or "youtube.com" in url:
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
-        output_template = None  # Initialize as None
 
-        def is_mobile_request():
-            user_agent = request.headers.get('User-Agent', '').lower()
-            mobile_indicators = [
-                'mobile', 'android', 'iphone', 'ipad', 'ipod',
-                'blackberry', 'webos', 'windows phone'
-            ]
-            return any(indicator in user_agent for indicator in mobile_indicators)
+        output_template = None
 
         try:
             video_id = str(uuid.uuid4())
-            temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
-            final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+            output_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
             
-            # Step 1: Download only
-            ydl_opts_download = {
-                'format': 'best[height<=1080]',
-                'outtmpl': temp_path,
+            # Download pre-compressed 1080p/30fps directly
+            ydl_opts = {
+                'format': 'best[height<=1080][fps<=30]',  # Force 1080p/30fps max
+                'outtmpl': output_path,
                 'quiet': True,
                 'no_warnings': True,
                 'noprogress': True,
-                'no_color': True,
             }
             
-            with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
             
-            # Step 2: Compress with direct FFmpeg call
-            if os.path.exists(temp_path):
-                # MOBILE COMPRESSION LOGIC GOES HERE
-                if is_mobile_request():
-                    # Mobile compression settings (faster + lighter)
-                    ffmpeg_args = [
-                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                        '-vf', "scale='min(1080,iw)':-2,fps=30",  # 720p max for mobile
-                        '-c:v', 'libx264',
-                        '-preset', 'ultrafast',
-                        '-crf', '28',           # 
-                        '-maxrate', '6000k',    # 
-                        '-bufsize', '12000k',
-                        '-c:a', 'aac',
-                        '-b:a', '128k',          #
-                        '-movflags', '+faststart',
-                        '-y',
-                        final_path
-                    ]
-                else:
-                    # Desktop compression settings (your existing settings)
-                    ffmpeg_args = [
-                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                        '-vf', "scale='min(1920,iw)':-2,fps=30",
-                        '-c:v', 'libx264',
-                        '-preset', 'ultrafast',
-                        '-crf', '26',
-                        '-maxrate', '6000k',
-                        '-bufsize', '12000k',
-                        '-c:a', 'aac',
-                        '-b:a', '128k',
-                        '-movflags', '+faststart',
-                        '-y',
-                        final_path
-                    ]
-                
-                # Run FFmpeg with the appropriate args
-                subprocess.run(
-                    ffmpeg_args,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    check=True
-                )
-                
-                # Clean up temp file
-                os.remove(temp_path)
-                output_template = final_path
+            if os.path.exists(output_path):
+                output_template = output_path
                 today = str(date.today())
                 download_counts[today] += 1
             else:
@@ -185,4 +131,5 @@ def favicon():
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
+
 
