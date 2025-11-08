@@ -47,13 +47,12 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-         if "pornhub.com" in url or "youtube.com" in url:
+        if "pornhub.com" in url or "youtube.com" in url:  # ← Fixed: removed extra space
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
-
         output_template = None
-
+        
         try:
             video_id = str(uuid.uuid4())
             output_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
