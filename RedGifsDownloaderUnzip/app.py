@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request, app = Flask(__name__)
+from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request
+app = Flask(__name__) #for logs
 import os
 import yt_dlp
 import uuid
