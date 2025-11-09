@@ -136,7 +136,7 @@ def index():
                 final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
                 
                 # Log the results
-                print(f"✅ Download completed: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
+                app.logger.info(f"✅ Download completed: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
                 
                 # Clean up temp file
                 os.remove(temp_path)
@@ -160,7 +160,7 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
-            print(f"❌ Download failed after {download_time:.1f}s: {e} - {url}")
+            app.logger.error(f"❌ Download failed after {download_time:.1f}s: {e} - {url}")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
