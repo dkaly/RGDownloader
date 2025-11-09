@@ -177,11 +177,7 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
-            app.logger.info(f"❌ DOWNLOAD FAILED")
-            app.logger.info(f"   ⏱️  Time: {download_time:.1f}s")
-            app.logger.info(f"   🚨 Error: {str(e)[:100]}...")
-            app.logger.info(f"   🔗 URL: {url[:50]}...")
-            app.logger.info("─" * 50)
+            app.logger.error(f"❌ DOWNLOAD FAILED")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
