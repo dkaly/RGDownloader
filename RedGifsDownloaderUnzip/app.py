@@ -124,27 +124,35 @@ def index():
                         os.remove(temp_path)  # Clean up temp file
                 
                 else:
-                    # DESKTOP - Only compress if file is over 10MB
-                    app.logger.info("=== DESKTOP USER ===")
+                    # DESKTOP - Use your existing FFmpeg compression
+                    print("=== DESKTOP USER - USING FFMPEG COMPRESSION ===")
+                    ffmpeg_args = [
+                        'ffmpeg', '-i', temp_path,  # Remove '-hide_banner', '-loglevel', 'panic' to see errors
+                        '-vf', "scale='min(1920,iw)':-2,fps=30",
+                        '-c:v', 'libx264',
+                        '-preset', 'superfast',
+                        '-crf', '25',
+                        '-maxrate', '8000k',
+                        '-bufsize', '16000k',
+                        '-c:a', 'aac',
+                        '-b:a', '128k',
+                        '-movflags', '+faststart',
+                        '-y',
+                        final_path
+                    ]
                     
-                    if original_size > 10:
-                        app.logger.info(f"=== FILE LARGE ({original_size:.1f}MB) - COMPRESSING ===")
-                        # Desktop compression for large files
-                        ffmpeg_args = [
-                            'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                            '-vf', "scale='min(1920,iw)':-2,fps=30",
-                            '-c:v', 'libx264',
-                            '-preset', 'ultrafast',
-                            '-crf', '28',
-                            '-maxrate', '6000k',
-                            '-bufsize', '12000k',
-                            '-c:a', 'aac',
-                            '-b:a', '128k',
-                            '-movflags', '+faststart',
-                            '-y',
-                            final_path
-                        ]
-                        subprocess.run(ffmpeg_args, check=True)
+                    # Run FFmpeg and capture output to see errors
+                    try:
+                        result = subprocess.run(ffmpeg_args, capture_output=True, text=True, check=True)
+                        print("=== FFMPEG SUCCESS ===")
+                    except subprocess.CalledProcessError as e:
+                        print(f"=== FFMPEG FAILED ===")
+                        print(f"Error: {e}")
+                        print(f"Stderr: {e.stderr}")
+                        raise
+                    
+                    # Now check if file was created
+                    if os.path.exists(final_path):
                         final_size = os.path.getsize(final_path) / (1024 * 1024)
                         os.remove(temp_path)  # Clean up temp file
 
