@@ -150,12 +150,12 @@ def index():
                 final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
                 
                 # Clean, professional logging
-                print(f"📊 DOWNLOAD COMPLETE")
-                print(f"   ⏱️  Time: {download_time:.1f}s")
-                print(f"   📁 Size: {original_size:.1f}MB → {final_size:.1f}MB")
-                print(f"   📱 Mobile: {is_mobile_request()}")
-                print(f"   🔗 URL: {url[:50]}...")
-                print("─" * 50)
+                app.logger.info(f"📊 DOWNLOAD COMPLETE")
+                app.logger.info(f"   ⏱️  Time: {download_time:.1f}s")
+                app.logger.info(f"   📁 Size: {original_size:.1f}MB → {final_size:.1f}MB")
+                app.logger.info(f"   📱 Mobile: {is_mobile_request()}")
+                app.logger.info(f"   🔗 URL: {url[:50]}...")
+                app.logger.info("─" * 50)
                 
                 output_template = final_path
                 today = str(date.today())
@@ -177,11 +177,11 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
-            print(f"❌ DOWNLOAD FAILED")
-            print(f"   ⏱️  Time: {download_time:.1f}s")
-            print(f"   🚨 Error: {str(e)[:100]}...")
-            print(f"   🔗 URL: {url[:50]}...")
-            print("─" * 50)
+            app.logger.info(f"❌ DOWNLOAD FAILED")
+            app.logger.info(f"   ⏱️  Time: {download_time:.1f}s")
+            app.logger.info(f"   🚨 Error: {str(e)[:100]}...")
+            app.logger.info(f"   🔗 URL: {url[:50]}...")
+            app.logger.info("─" * 50)
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
