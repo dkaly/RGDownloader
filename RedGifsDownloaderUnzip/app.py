@@ -44,6 +44,9 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 def index():
     if request.method == 'POST':
         url = request.form.get('url')
+        print("=== POST REQUEST RECEIVED ===")
+        print(f"=== URL: {request.form.get('url')} ===")
+        
 
         if not url:
             flash("Please enter a valid video URL.")
@@ -61,11 +64,14 @@ def index():
 
         def is_mobile_request():
             user_agent = request.headers.get('User-Agent', '').lower()
+            print(f"=== USER AGENT: {user_agent} ===")
             mobile_indicators = [
                 'mobile', 'android', 'iphone', 'ipad', 'ipod',
                 'blackberry', 'webos', 'windows phone'
             ]
-            return any(indicator in user_agent for indicator in mobile_indicators)
+            is_mobile = any(indicator in user_agent for indicator in mobile_indicators)
+            print(f"=== IS MOBILE: {is_mobile} ===")  # Add this line
+            return is_mobile
 
         try:
             print("=== DOWNLOAD STARTED ===")
@@ -101,7 +107,7 @@ def index():
                     # Mobile compression settings (faster + lighter)
                     ffmpeg_args = [
                         'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                        '-vf', "scale='min(1080,iw)':-2,fps=30",  # 720p max for mobile
+                        '-vf', "scale='min(720,iw)':-2,fps=30",  # 720p max for mobile
                         '-c:v', 'libx264',
                         '-preset', 'ultrafast',
                         '-crf', '28',           # 
