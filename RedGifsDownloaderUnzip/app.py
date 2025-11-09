@@ -158,7 +158,7 @@ def index():
                 app.logger.info(f"   ⏱️  Time: {download_time:.1f}s")
                 app.logger.info(f"   📁 Size: {original_size:.1f}MB → {final_size:.1f}MB")
                 app.logger.info(f"   📱 Mobile: {is_mobile_request()}")
-                app.logger.info(f"   🔗 URL: {url[:50]}...")
+                app.logger.info(f"   🔗 URL: {url[:100]}")
                 app.logger.info("─" * 50)
                 
                 output_template = final_path
