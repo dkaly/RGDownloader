@@ -9,8 +9,12 @@ from collections import defaultdict
 import subprocess         # here
 from flask import request #for mobile force compress
 import time
+import logging
 
 download_counts = defaultdict(int)  # store daily downloads
+
+logging.basicConfig(level=logging.INFO)    #custom logs
+app.logger.setLevel(logging.INFO)          #here too
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
@@ -136,7 +140,7 @@ def index():
                 final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
                 
                 # Log the results
-                app.logger.info(f"✅ Download completed: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
+                print(f"✅ DOWNLOAD STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
                 
                 # Clean up temp file
                 os.remove(temp_path)
@@ -160,7 +164,7 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
-            app.logger.error(f"❌ Download failed after {download_time:.1f}s: {e} - {url}")
+            print(f"❌ DOWNLOAD FAILED: {download_time:.1f}s - {e} - {url}")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
