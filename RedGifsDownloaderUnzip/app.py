@@ -182,6 +182,7 @@ def index():
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
             app.logger.error(f"❌ DOWNLOAD FAILED")
+            app.logger.logger(f"   🔗 URL: {url[:100]}")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
