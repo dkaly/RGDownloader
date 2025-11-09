@@ -124,25 +124,29 @@ def index():
                         os.remove(temp_path)  # Clean up temp file
                 
                 else:
-                    # DESKTOP - Use your existing FFmpeg compression
-                    print("=== DESKTOP USER - USING FFMPEG COMPRESSION ===")
-                    ffmpeg_args = [
-                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                        '-vf', "scale='min(1920,iw)':-2,fps=30",
-                        '-c:v', 'libx264',
-                        '-preset', 'superfast',
-                        '-crf', '25',
-                        '-maxrate', '8000k',
-                        '-bufsize', '16000k',
-                        '-c:a', 'aac',
-                        '-b:a', '128k',
-                        '-movflags', '+faststart',
-                        '-y',
-                        final_path
-                    ]
-                    subprocess.run(ffmpeg_args, check=True)
-                    final_size = os.path.getsize(final_path) / (1024 * 1024)
-                    os.remove(temp_path)  # Clean up temp file
+                    # DESKTOP - Only compress if file is over 10MB
+                    app.logger.info("=== DESKTOP USER ===")
+                    
+                    if original_size > 10:
+                        app.logger.info(f"=== FILE LARGE ({original_size:.1f}MB) - COMPRESSING ===")
+                        # Desktop compression for large files
+                        ffmpeg_args = [
+                            'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
+                            '-vf', "scale='min(1920,iw)':-2,fps=30",
+                            '-c:v', 'libx264',
+                            '-preset', 'ultrafast',
+                            '-crf', '28',
+                            '-maxrate', '6000k',
+                            '-bufsize', '12000k',
+                            '-c:a', 'aac',
+                            '-b:a', '128k',
+                            '-movflags', '+faststart',
+                            '-y',
+                            final_path
+                        ]
+                        subprocess.run(ffmpeg_args, check=True)
+                        final_size = os.path.getsize(final_path) / (1024 * 1024)
+                        os.remove(temp_path)  # Clean up temp file
 
                 # Calculate final stats
                 end_time = time.time()
@@ -154,7 +158,7 @@ def index():
                 app.logger.info(f"   ⏱️  Time: {download_time:.1f}s")
                 app.logger.info(f"   📁 Size: {original_size:.1f}MB → {final_size:.1f}MB")
                 app.logger.info(f"   📱 Mobile: {is_mobile_request()}")
-                app.logger.info(f"   🔗 URL: {url[:50]}...")
+                app.logger.info(f"   🔗 URL: {url}")
                 app.logger.info("─" * 50)
                 
                 output_template = final_path
@@ -178,6 +182,7 @@ def index():
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
             app.logger.error(f"❌ DOWNLOAD FAILED")
+            app.logger.error(f"   🔗 URL: {url}")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
