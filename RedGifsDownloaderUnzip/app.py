@@ -124,42 +124,53 @@ def index():
                         os.remove(temp_path)  # Clean up temp file
                 
                 else:
-                    # DESKTOP - Use your existing FFmpeg compression
-                    print("=== DESKTOP USER - USING FFMPEG COMPRESSION ===")
-                    ffmpeg_args = [
-                        'ffmpeg', '-i', temp_path,  # Remove '-hide_banner', '-loglevel', 'panic' to see errors
-                        '-vf', "scale='min(1920,iw)':-2,fps=30",
-                        '-c:v', 'libx264',
-                        '-preset', 'superfast',
-                        '-crf', '25',
-                        '-maxrate', '8000k',
-                        '-bufsize', '16000k',
-                        '-c:a', 'aac',
-                        '-b:a', '128k',
-                        '-movflags', '+faststart',
-                        '-y',
-                        final_path
-                    ]
+                    # DESKTOP - Only compress if file is over 10MB
+                    print("=== DESKTOP USER - CHECKING FILE SIZE ===")
                     
-                    # Run FFmpeg and capture output to see errors
-                    try:
-                        result = subprocess.run(ffmpeg_args, capture_output=True, text=True, check=True)
-                        print("=== FFMPEG SUCCESS ===")
-                    except subprocess.CalledProcessError as e:
-                        print(f"=== FFMPEG FAILED ===")
-                        print(f"Error: {e}")
-                        print(f"Stderr: {e.stderr}")
-                        raise
-                    
-                    # Now check if file was created
-                    if os.path.exists(final_path):
-                        final_size = os.path.getsize(final_path) / (1024 * 1024)
-                        os.remove(temp_path)  # Clean up temp file
-
+                    if original_size > 10:
+                        print(f"=== FILE LARGE ({original_size:.1f}MB) - COMPRESSING ===")
+                        # Desktop compression for large files
+                        ffmpeg_args = [
+                            'ffmpeg', '-i', temp_path,
+                            '-vf', "scale='min(1920,iw)':-2,fps=30",
+                            '-c:v', 'libx264',
+                            '-preset', 'superfast',
+                            '-crf', '25',
+                            '-maxrate', '8000k',
+                            '-bufsize', '16000k',
+                            '-c:a', 'aac',
+                            '-b:a', '128k',
+                            '-movflags', '+faststart',
+                            '-y',
+                            final_path
+                        ]
+                        
+                        # Run FFmpeg and capture output to see errors
+                        try:
+                            result = subprocess.run(ffmpeg_args, capture_output=True, text=True, check=True)
+                            print("=== FFMPEG SUCCESS ===")
+                        except subprocess.CalledProcessError as e:
+                            print(f"=== FFMPEG FAILED ===")
+                            print(f"Error: {e}")
+                            print(f"Stderr: {e.stderr}")
+                            raise
+                        
+                        # Now check if file was created
+                        if os.path.exists(final_path):
+                            final_size = os.path.getsize(final_path) / (1024 * 1024)
+                            os.remove(temp_path)
+                        else:
+                            print("=== FFMPEG DID NOT CREATE OUTPUT FILE ===")
+                            raise Exception("FFmpeg failed to create output file")
+                    else:
+                        print(f"=== FILE OK ({original_size:.1f}MB) - SKIPPING COMPRESSION ===")
+                        # Just rename if file is under 10MB
+                        os.rename(temp_path, final_path)
+                        final_size = original_size  # Same size since no compression
+                
                 # Calculate final stats
                 end_time = time.time()
                 download_time = end_time - start_time
-                final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
                 
                 # Clean, professional logging
                 app.logger.info(f"📊 DOWNLOAD COMPLETE")
