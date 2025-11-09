@@ -43,8 +43,9 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 @limiter.limit("10 per minute")
 def index():
     if request.method == 'POST':
-        app.logger.info("🎯 POST REQUEST STARTED")
-        app.logger.info(f"🎯 URL: {request.form.get('url')}")
+        url = request.form.get('url')
+        print("=== POST REQUEST RECEIVED ===")
+        print(f"=== URL: {request.form.get('url')} ===")
         
 
         if not url:
