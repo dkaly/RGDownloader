@@ -56,7 +56,7 @@ def index():
             flash("Please make sure you paste the GIF link and not the user's profile link.")
             return redirect('/')
 
-        if "pornhub.com" in url or "youtube.com" in url:
+        if "pub.com" in url or "youtube.com" in url:
             flash("Please make sure you paste a RedGifs link. Sorry this site may cause legal issues.")
             return redirect('/')
 
@@ -85,7 +85,7 @@ def index():
             
             # Step 1: Download only
             ydl_opts_download = {
-                'format': 'best[height<=1080]',
+                'format': 'best[height<=720]/best[height<=1080]/best',  # Try 720p first, then 1080p, then anything
                 'outtmpl': temp_path,
                 'quiet': True,
                 'no_warnings': True,
@@ -102,27 +102,30 @@ def index():
                 original_size = os.path.getsize(temp_path) / (1024 * 1024)  # MB
                 print(f"=== ORIGINAL SIZE: {original_size:.1f}MB ===")
                 
-                # MOBILE COMPRESSION LOGIC GOES HERE
+                # MOBILE COMPRESSION LOGIC
                 if is_mobile_request():
-                    # Mobile compression settings (faster + lighter)
-                    print("=== ABOUT TO RUN FFMPEG ===")
-                    print(f"=== FFMPEG ARGS: {ffmpeg_args} ===")
-                    ffmpeg_args = [
-                        'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
-                        '-vf', "scale='min(720,iw)':-2,fps=30",  # 720p max for mobile
-                        '-c:v', 'libx264',
-                        '-preset', 'ultrafast',
-                        '-crf', '28',           # 
-                        '-maxrate', '6000k',    # 
-                        '-bufsize', '12000k',
-                        '-c:a', 'aac',
-                        '-b:a', '128k',          #
-                        '-movflags', '+faststart',
-                        '-y',
-                        final_path
-                    ]
+                    print("=== MOBILE USER - CHECKING FILE SIZE ===")
+                    
+                    # If file is reasonable size (<10MB), skip FFmpeg entirely
+                    if original_size <= 10:
+                        print("=== FILE SIZE OK - SKIPPING FFMPEG ===")
+                        os.rename(temp_path, final_path)
+                        final_size = original_size
+                    else:
+                        print("=== FILE TOO LARGE - LIGHT MOBILE COMPRESSION ===")
+                        # Quick mobile compression for large files
+                        subprocess.run([
+                            'ffmpeg', '-i', temp_path,
+                            '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '32',
+                            '-c:a', 'copy',  # Don't re-encode audio = faster
+                            '-y', final_path
+                        ], check=True)
+                        final_size = os.path.getsize(final_path) / (1024 * 1024)
+                        os.remove(temp_path)  # Clean up temp file
+                
                 else:
-                    # Desktop compression settings (your existing settings)
+                    # DESKTOP - Use your existing FFmpeg compression
+                    print("=== DESKTOP USER - USING FFMPEG COMPRESSION ===")
                     ffmpeg_args = [
                         'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
                         '-vf', "scale='min(1920,iw)':-2,fps=30",
@@ -137,24 +140,16 @@ def index():
                         '-y',
                         final_path
                     ]
-                
-                # Run FFmpeg with the appropriate args
-                subprocess.run(
-                    ffmpeg_args,
-                    check=True
-                )
+                    subprocess.run(ffmpeg_args, check=True)
+                    final_size = os.path.getsize(final_path) / (1024 * 1024)
+                    os.remove(temp_path)  # Clean up temp file
                 
                 # Calculate final stats
                 end_time = time.time()
                 download_time = end_time - start_time
-                final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
                 print(f"=== FINAL STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s ===")
-                
-                # Log the results
                 print(f"✅ DOWNLOAD STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
                 
-                # Clean up temp file
-                os.remove(temp_path)
                 output_template = final_path
                 today = str(date.today())
                 download_counts[today] += 1
