@@ -217,7 +217,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message=" Please wait up to 8 seconds depending on internet speed. Due to increase in users my site has slowed down a little and I'm working on a fix. Thank you and enjoy :) ",
+        header_message=" UPDATE: Fast downloads are back!⚡️ Larger downloads may take up to 20 seconds due to high traffic. Thank you for your patience while i work on fixes :) ",
         downloads_today=download_counts[str(date.today())]
     )
 
