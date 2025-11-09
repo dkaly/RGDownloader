@@ -143,12 +143,19 @@ def index():
                     subprocess.run(ffmpeg_args, check=True)
                     final_size = os.path.getsize(final_path) / (1024 * 1024)
                     os.remove(temp_path)  # Clean up temp file
-                
+
                 # Calculate final stats
                 end_time = time.time()
                 download_time = end_time - start_time
-                print(f"=== FINAL STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s ===")
-                print(f"✅ DOWNLOAD STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
+                final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
+                
+                # Clean, professional logging
+                print(f"📊 DOWNLOAD COMPLETE")
+                print(f"   ⏱️  Time: {download_time:.1f}s")
+                print(f"   📁 Size: {original_size:.1f}MB → {final_size:.1f}MB")
+                print(f"   📱 Mobile: {is_mobile_request()}")
+                print(f"   🔗 URL: {url[:50]}...")
+                print("─" * 50)
                 
                 output_template = final_path
                 today = str(date.today())
@@ -170,8 +177,11 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
-            print(f"=== ERROR after {download_time:.1f}s: {e} ===")
-            print(f"❌ DOWNLOAD FAILED: {download_time:.1f}s - {e} - {url}")
+            print(f"❌ DOWNLOAD FAILED")
+            print(f"   ⏱️  Time: {download_time:.1f}s")
+            print(f"   🚨 Error: {str(e)[:100]}...")
+            print(f"   🔗 URL: {url[:50]}...")
+            print("─" * 50)
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
