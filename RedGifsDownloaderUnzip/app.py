@@ -8,6 +8,7 @@ from datetime import date
 from collections import defaultdict
 import subprocess         # here
 from flask import request #for mobile force compress
+import time
 
 download_counts = defaultdict(int)  # store daily downloads
 
@@ -66,6 +67,9 @@ def index():
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
             final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
             
+            # Start timer
+            start_time = time.time()
+            
             # Step 1: Download only
             ydl_opts_download = {
                 'format': 'best[height<=1080]',
@@ -81,6 +85,9 @@ def index():
             
             # Step 2: Compress with direct FFmpeg call
             if os.path.exists(temp_path):
+                # Get original file size
+                original_size = os.path.getsize(temp_path) / (1024 * 1024)  # MB
+                
                 # MOBILE COMPRESSION LOGIC GOES HERE
                 if is_mobile_request():
                     # Mobile compression settings (faster + lighter)
@@ -123,6 +130,14 @@ def index():
                     check=True
                 )
                 
+                # Calculate final stats
+                end_time = time.time()
+                download_time = end_time - start_time
+                final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
+                
+                # Log the results
+                print(f"✅ Download completed: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
+                
                 # Clean up temp file
                 os.remove(temp_path)
                 output_template = final_path
@@ -130,7 +145,7 @@ def index():
                 download_counts[today] += 1
             else:
                 raise Exception("Download failed: output file not found.")
-
+        
             @after_this_request
             def cleanup(response):
                 try:
@@ -139,10 +154,13 @@ def index():
                 except Exception as cleanup_error:
                     app.logger.warning(f"Cleanup failed: {cleanup_error}")
                 return response
-
+        
             return send_file(output_template, as_attachment=True)
-
+        
         except Exception as e:
+            end_time = time.time()
+            download_time = end_time - start_time if 'start_time' in locals() else 0
+            print(f"❌ Download failed after {download_time:.1f}s: {e} - {url}")
             import traceback
             app.logger.error(traceback.format_exc())
             flash(
@@ -152,6 +170,7 @@ def index():
                 "- Press the 3 dots on the gif\n"
                 "- Share\n"
                 "- Copy Link"
+                "If you followed these steps and still see this. Try again in a few minutes as I am updating the site currently :/"
             )
             return redirect('/')
 
