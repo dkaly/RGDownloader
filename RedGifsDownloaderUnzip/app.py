@@ -105,6 +105,8 @@ def index():
                 # MOBILE COMPRESSION LOGIC GOES HERE
                 if is_mobile_request():
                     # Mobile compression settings (faster + lighter)
+                    print("=== ABOUT TO RUN FFMPEG ===")
+                    print(f"=== FFMPEG ARGS: {ffmpeg_args} ===")
                     ffmpeg_args = [
                         'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
                         '-vf', "scale='min(720,iw)':-2,fps=30",  # 720p max for mobile
@@ -139,8 +141,6 @@ def index():
                 # Run FFmpeg with the appropriate args
                 subprocess.run(
                     ffmpeg_args,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
                     check=True
                 )
                 
