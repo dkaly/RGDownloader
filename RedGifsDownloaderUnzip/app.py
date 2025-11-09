@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request
+from flask import Flask, render_template, request, redirect, send_file, flash, after_this_request, app = Flask(__name__)
 import os
 import yt_dlp
 import uuid
@@ -11,12 +11,12 @@ from flask import request #for mobile force compress
 import time
 import logging
 
-download_counts = defaultdict(int)  # store daily downloads
-
 logging.basicConfig(level=logging.INFO)    #custom logs
 app.logger.setLevel(logging.INFO)          #here too
 
-app = Flask(__name__)
+download_counts = defaultdict(int)  # store daily downloads
+
+# app = Flask(__name__)
 app.secret_key = 'your-secret-key'  # Needed for flashing messages
 
 # Rate limiting to prevent abuse
