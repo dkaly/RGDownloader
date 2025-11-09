@@ -106,8 +106,8 @@ def index():
                 if is_mobile_request():
                     print("=== MOBILE USER - CHECKING FILE SIZE ===")
                     
-                    # If file is reasonable size (<10MB), skip FFmpeg entirely
-                    if original_size <= 10:
+                    # If file is reasonable size (<12MB), skip FFmpeg entirely
+                    if original_size <= 12:
                         print("=== FILE SIZE OK - SKIPPING FFMPEG ===")
                         os.rename(temp_path, final_path)
                         final_size = original_size
@@ -130,10 +130,10 @@ def index():
                         'ffmpeg', '-hide_banner', '-loglevel', 'panic', '-i', temp_path,
                         '-vf', "scale='min(1920,iw)':-2,fps=30",
                         '-c:v', 'libx264',
-                        '-preset', 'ultrafast',
-                        '-crf', '28',
-                        '-maxrate', '6000k',
-                        '-bufsize', '12000k',
+                        '-preset', 'superfast',
+                        '-crf', '25',
+                        '-maxrate', '8000k',
+                        '-bufsize', '16000k',
                         '-c:a', 'aac',
                         '-b:a', '128k',
                         '-movflags', '+faststart',
