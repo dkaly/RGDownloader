@@ -68,12 +68,14 @@ def index():
             return any(indicator in user_agent for indicator in mobile_indicators)
 
         try:
+            print("=== DOWNLOAD STARTED ===")
             video_id = str(uuid.uuid4())
             temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
             final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
             
             # Start timer
             start_time = time.time()
+            print("=== STEP 1: DOWNLOADING ===")
             
             # Step 1: Download only
             ydl_opts_download = {
@@ -92,6 +94,7 @@ def index():
             if os.path.exists(temp_path):
                 # Get original file size
                 original_size = os.path.getsize(temp_path) / (1024 * 1024)  # MB
+                print(f"=== ORIGINAL SIZE: {original_size:.1f}MB ===")
                 
                 # MOBILE COMPRESSION LOGIC GOES HERE
                 if is_mobile_request():
@@ -139,6 +142,7 @@ def index():
                 end_time = time.time()
                 download_time = end_time - start_time
                 final_size = os.path.getsize(final_path) / (1024 * 1024)  # MB
+                print(f"=== FINAL STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s ===")
                 
                 # Log the results
                 print(f"✅ DOWNLOAD STATS: {original_size:.1f}MB → {final_size:.1f}MB in {download_time:.1f}s - {url}")
@@ -165,6 +169,7 @@ def index():
         except Exception as e:
             end_time = time.time()
             download_time = end_time - start_time if 'start_time' in locals() else 0
+            print(f"=== ERROR after {download_time:.1f}s: {e} ===")
             print(f"❌ DOWNLOAD FAILED: {download_time:.1f}s - {e} - {url}")
             import traceback
             app.logger.error(traceback.format_exc())
