@@ -3,39 +3,43 @@
 <head>
 
   <!-- Standard Favicon -->
-<link rel="icon" href="/static/favicon.png" type="image/png" sizes="32x32">
-<link rel="shortcut icon" href="/static/favicon.png" type="image/png">
+  <link rel="icon" href="/static/favicon.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="/static/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/static/favicon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#000000">
 
-<!-- Apple Touch Icon -->
-<link rel="apple-touch-icon" href="/static/favicon.png">
-
-<!-- Android Chrome -->
-<link rel="manifest" href="/static/site.webmanifest">
-<meta name="theme-color" content="#000000">
-
-
-
-  <!-- Tags for google search results -->
   <title>RedGifs Downloader [WORKING] - Fast & Free MP4 With Sound Downloads in High Quality</title>
   <meta name="description" content="Download RedGifs videos as MP4 with sound instantly and for free on mobile too. No sign-up. The only working RedGifs downloader.">
-  <meta name="keywords" content="RedGifs, RedGifs downloader, download RedGifs mp4, video converter, fast downloader, reddit, reddit downloader, reddit gif, gif downloader, descargar videos de redgifs">
+  <meta name="keywords" content="RedGifs, RedGifs downloader, download RedGifs mp4, video converter, fast downloader, reddit, reddit downloader, reddit gif, gif downloader">
   <meta name="robots" content="index, follow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta charset="UTF-8" />
+
   <style>
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
       font-family: Arial, sans-serif;
       color: #fff;
-      background: url('/static/bg.png') no-repeat center center fixed;
+
+      /* FIX: remove background-attachment:fixed (iOS breaks it) */
+      background: url('/static/bg.png') no-repeat center center;
       background-size: cover;
+
       overflow-x: hidden;
     }
 
     .overlay {
       background-color: rgba(0, 0, 0, 0.75);
-      min-height: 100vh;
+
+      /* FIX: dynamic viewport height for mobile */
+      min-height: 100dvh;
+
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -60,11 +64,6 @@
       text-align: center;
       font-size: 0.9rem;
       margin-bottom: 1.5rem;
-    }
-
-    form {
-      display: flex;
-      flex-direction: column;
     }
 
     input[type="text"] {
@@ -98,10 +97,6 @@
       text-decoration: none;
     }
 
-    .footer a:hover {
-      text-decoration: underline;
-    }
-
     .flash-message {
       color: #ffaaaa;
       background-color: rgba(50, 0, 0, 0.5);
@@ -113,13 +108,12 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Header Banner -->
   <div style="background-color: #1a1a1a; padding: 1rem; text-align: center;">
-    <h2 style="color: white; margin: 0;">
-      {{ header_message }}
-    </h2>
+    <h2 style="color: white; margin: 0;">{{ header_message }}</h2>
   </div>
 
   <div class="overlay">
@@ -146,9 +140,8 @@
       </form>
     </div>
 
-    <!-- visits -->
     <div style="text-align: center; color: black; font-size: 0.9em; margin-top: 20px;">
-    Downloads today: {{ downloads_today }}
+      Downloads today: {{ downloads_today }}
     </div>
 
     <div class="footer">
@@ -156,6 +149,5 @@
     </div>
   </div>
 
-  
 </body>
 </html>
