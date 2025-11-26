@@ -217,7 +217,7 @@ def index():
 
     return render_template(
         'index.html',
-        header_message=" UPDATE: Fast downloads are back!⚡️ Larger downloads may take up to 20 seconds due to high traffic. Thank you for your patience while i work on fixes :) ",
+        header_message=" Fast downloads are back!⚡️ Larger downloads may take up to 20 seconds due to high traffic :) ",
         downloads_today=download_counts[str(date.today())]
     )
 
