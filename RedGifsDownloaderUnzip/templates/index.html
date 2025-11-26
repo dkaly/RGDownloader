@@ -138,13 +138,16 @@
 
     /* Responsive adjustments for mobile */
     @media (max-width: 768px) {
+      .overlay {
+        min-height: 100vh; /* Force full height */
+      }
       .container {
         margin: 5px auto 0;
         padding: 1rem;
       }
       
       .mobile-banner {
-        margin: 5px 0 2px 0;
+        margin: 5px 0 0 0;
       }
       
       .download-counter {
@@ -152,7 +155,7 @@
       }
       
       .footer {
-        margin-top: 100px; /* Add space above footer */
+        margin-top: auto; /* Let flexbox push it to bottom */
       }
       
       h1 {
@@ -164,7 +167,12 @@
         font-size: 0.85rem;
         margin-bottom: 1.2rem;
       }
-      
+    }
+    /* Desktop-only larger margin */
+    @media (min-width: 769px) {
+        .container {
+            margin: 30px auto 0;
+        }
     }
 
     
