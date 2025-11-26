@@ -143,8 +143,8 @@
         background-position: center center;
       }
       .overlay {
-          min-height: auto; /* Remove forced height */
-          flex: 1; /* Keep this to fill available space */
+          min-height: auto;
+          height: auto;
       }
       .container {
           margin: 5px auto 0;
@@ -172,7 +172,17 @@
           font-size: 0.85rem;
           margin-bottom: 1.2rem;
       }
-    }
+  } /* Mobile query ends here */
+  
+  /* Desktop-only styles */
+  @media (min-width: 769px) {
+      .overlay {
+          min-height: 100vh; /* Ensure full height on desktop */
+      }
+      .container {
+          margin: 30px auto 0;
+      }
+  }
 
     
   </style>
