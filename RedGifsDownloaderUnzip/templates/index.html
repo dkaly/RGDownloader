@@ -32,7 +32,7 @@
 
       /* FIX: remove background-attachment:fixed (iOS breaks it) */
       background: url('/static/bg.png') no-repeat center center;
-      min-height: 100vh;
+      min-height: 100dvh;
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center top;
@@ -41,20 +41,17 @@
     }
 
     .overlay {
-      background-color: rgba(0, 0, 0, 0.75);
-
-      /* FIX: dynamic viewport height for mobile */
       min-height: 100dvh;
-      
-
+      height: auto;
+      background-color: rgba(0,0,0,0.75);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
 
     .container {
       max-width: 500px;
-      margin: 5px auto 0;
+      margin: 40px auto 0;
       padding: 2rem;
       background-color: rgba(20, 20, 20, 0.9);
       border-radius: 12px;
