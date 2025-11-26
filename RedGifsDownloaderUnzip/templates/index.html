@@ -143,40 +143,34 @@
         background-position: center center;
       }
       .overlay {
-       
+        /* Leave this empty - no min-height */
       }
       .container {
-        margin: 5px auto 0;
-        padding: 1rem;
+          margin: 5px auto 0;
+          padding: 1rem;
       }
       
       .mobile-banner {
-        margin: 5px 0 0 0;
+          margin: 5px 0 0 0;
       }
       
       .download-counter {
-        margin-bottom: 30px; /* Add this line */
+          margin-bottom: 10px; /* Reduce from 30px */
       }
       
       .footer {
-        margin-top: auto; /* Let flexbox push it to bottom */
+          margin-top: 20px; /* Change from auto to fixed margin */
       }
       
       h1 {
-        font-size: 1.5rem;
-        margin-bottom: 0.8rem;
+          font-size: 1.5rem;
+          margin-bottom: 0.8rem;
       }
       
       p.instructions {
-        font-size: 0.85rem;
-        margin-bottom: 1.2rem;
+          font-size: 0.85rem;
+          margin-bottom: 1.2rem;
       }
-    }
-    /* Desktop-only larger margin */
-    @media (min-width: 769px) {
-        .container {
-            margin: 30px auto 0;
-        }
     }
 
     
