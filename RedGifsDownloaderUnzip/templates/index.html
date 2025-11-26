@@ -58,11 +58,16 @@
       box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
     }
 
+    .ad-wrapper {
+      background-color: rgba(0, 0, 0, 0.75);
+      padding: 3px 0 1px 0;
+    }
+
     /* FIXED: Reduced mobile banner margin */
     .mobile-banner {
       width: 100%;
       text-align: center;
-      margin: 2px 0;
+      margin: 0;
     }
 
     h1 {
@@ -174,10 +179,12 @@
   </div>
 
   <!-- FIXED: Reduced margin on mobile banner -->
-  <div class="mobile-banner">
-    <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
-    <ins class="eas6a97888e10" data-zoneid="5781768" style="display:inline-block;width:300px;height:100px;"></ins>
-    <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
+  <div class="ad-wrapper">
+    <div class="mobile-banner">
+      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
+      <ins class="eas6a97888e10" data-zoneid="5781768" style="display:inline-block;width:300px;height:100px;"></ins>
+      <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
+    </div>
   </div>
 
   <div class="overlay">
