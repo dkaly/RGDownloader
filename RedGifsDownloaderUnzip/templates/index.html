@@ -30,9 +30,8 @@
       font-family: Arial, sans-serif;
       color: #fff;
 
-      /* FIX: remove background-attachment:fixed (iOS breaks it) */
       background: url('/static/bg.png') no-repeat center center;
-      min-height: 100dvh;
+      min-height: 100vh;
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center top;
@@ -40,18 +39,19 @@
       overflow-x: hidden;
     }
 
+    /* FIXED – removed forced space-between causing bottom gray bar */
     .overlay {
+      background-color: rgba(0, 0, 0, 0.75);
       min-height: 100dvh;
-      height: auto;
-      background-color: rgba(0,0,0,0.75);
+
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
     }
 
+    /* FIXED – remove margin pushing download box far down */
     .container {
       max-width: 500px;
-      margin: 40px auto 0;
+      margin: 0 auto 0;
       padding: 2rem;
       background-color: rgba(20, 20, 20, 0.9);
       border-radius: 12px;
@@ -93,6 +93,7 @@
       padding: 1rem;
       background-color: rgba(10, 10, 10, 0.8);
       font-size: 0.9rem;
+      margin-top: 20px;
     }
 
     .footer a {
@@ -119,7 +120,8 @@
   <div style="background-color: #1a1a1a; padding: 1rem; text-align: center;">
     <h2 style="color: white; margin: 0;">{{ header_message }}</h2>
   </div>
-  <!-- ExoClick Mobile Banner below header-->
+
+  <!-- ExoClick Mobile Banner below header -->
   <div style="width:100%; text-align:center; margin: 5px 0;">
     <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
     <ins class="eas6a97888e10" data-zoneid="5781768" style="display:inline-block;width:300px;height:100px;"></ins>
@@ -127,6 +129,7 @@
   </div>
 
   <div class="overlay">
+
     <div class="container">
       <h1>RedGifs Downloader</h1>
       <p class="instructions">Simply paste the RedGifs link and click download to get your video with sound</p>
@@ -150,13 +153,14 @@
       </form>
     </div>
 
-    <div style="text-align: center; color: black; font-size: 0.9em; margin-top: 20px;">
+    <div style="text-align: center; color: black; font-size: 0.9em; margin-top: 15px;">
       Downloads today: {{ downloads_today }}
     </div>
 
     <div class="footer">
       <a href="/terms">Terms of Service</a> | <a href="/dmca">DMCA Policy</a>
     </div>
+
   </div>
 
 </body>
