@@ -41,7 +41,7 @@
 
     /* FIXED: Added proper flex layout to push footer to bottom */
     .overlay {
-      background-color: rgba(0, 0, 0, 0.75);
+      background-color: transparent;
       min-height: auto;
       display: flex;
       flex-direction: column;
@@ -125,7 +125,7 @@
 
     .download-counter {
       text-align: center;
-      color: #ccc;
+      color: #000;
       font-size: 0.9em;
       margin-top: 10px;
       margin-bottom: 10px;
@@ -139,7 +139,11 @@
       }
       
       .mobile-banner {
-        margin: 1px 0;
+        margin: 0 0 5px 0;
+      }
+      
+      .download-counter {
+        margin-bottom: 30px; /* Add this line */
       }
       
       h1 {
