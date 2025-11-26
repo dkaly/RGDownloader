@@ -32,7 +32,10 @@
 
       /* FIX: remove background-attachment:fixed (iOS breaks it) */
       background: url('/static/bg.png') no-repeat center center;
+      min-height: 100vh;
       background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center top;
 
       overflow-x: hidden;
     }
@@ -42,6 +45,7 @@
 
       /* FIX: dynamic viewport height for mobile */
       min-height: 100dvh;
+      
 
       display: flex;
       flex-direction: column;
@@ -50,7 +54,7 @@
 
     .container {
       max-width: 500px;
-      margin: 100px auto 0;
+      margin: 40px auto 0;
       padding: 2rem;
       background-color: rgba(20, 20, 20, 0.9);
       border-radius: 12px;
