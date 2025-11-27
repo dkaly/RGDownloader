@@ -139,37 +139,40 @@
     /* Responsive adjustments for mobile */
     @media (max-width: 768px) {
       body {
-        background-size: 140% 140%; /* Only mobile background zoom */
+        background-size: 140% 140%;
         background-position: center center;
+        background-color: rgba(0, 0, 0, 0.8); /* Add dark fallback color */
+        background-blend-mode: darken; /* Darken the image edges */
       }
       .overlay {
-        min-height: 100vh; /* Force full height */
+          min-height: auto; /* Remove forced height */
+          height: auto; /* Let content determine height */
       }
       .container {
-        margin: 5px auto 0;
-        padding: 1rem;
+          margin: 5px auto 0;
+          padding: 1rem;
       }
       
       .mobile-banner {
-        margin: 5px 0 0 0;
+          margin: 5px 0 0 0;
       }
       
       .download-counter {
-        margin-bottom: 30px;
+          margin-bottom: 10px; /* Reduce space */
       }
       
       .footer {
-        margin-top: auto;
+          margin-top: auto;
       }
       
       h1 {
-        font-size: 1.5rem;
-        margin-bottom: 0.8rem;
+          font-size: 1.5rem;
+          margin-bottom: 0.8rem;
       }
       
       p.instructions {
-        font-size: 0.85rem;
-        margin-bottom: 1.2rem;
+          font-size: 0.85rem;
+          margin-bottom: 1.2rem;
       }
     }
 
