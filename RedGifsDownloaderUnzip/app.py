@@ -186,16 +186,13 @@ def index():
             else:
                 raise Exception("Download failed: output file not found.")
         
-            @after_this_request
-            def cleanup(response):
-                try:
-                    if output_template and os.path.exists(output_template):
-                        os.remove(output_template)
-                except Exception as cleanup_error:
-                    app.logger.warning(f"Cleanup failed: {cleanup_error}")
-                return response
-        
-            return send_file(output_template, as_attachment=True)
+            # Generate download URL and redirect to success page
+            download_filename = f"{video_id}.mp4"
+            download_url = f"/download/{download_filename}"
+            return render_template('download_success.html',
+                                  download_url=download_url,
+                                  header_message="Download Ready! ⬇️",
+                                  downloads_today=download_counts[str(date.today())])
         
         except Exception as e:
             end_time = time.time()
@@ -220,6 +217,30 @@ def index():
         header_message=" Fast downloads are back!⚡️ Larger downloads may take up to 20 seconds due to high traffic :) ",
         downloads_today=download_counts[str(date.today())]
     )
+    
+# success page download button
+@app.route('/download/<filename>')
+def download_file(filename):
+    file_path = os.path.join(DOWNLOAD_DIR, filename)
+    
+    # Clean up after download
+    @after_this_request
+    def remove_file(response):
+        try:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+        except Exception as e:
+            app.logger.error(f"Error removing file {file_path}: {e}")
+        return response
+    
+    return send_file(file_path, as_attachment=True)
+
+# Add this route for success page
+@app.route('/success')
+def success():
+    return render_template('download_success.html',
+                         header_message="Download Ready! ⬇️",
+                         downloads_today=download_counts[str(date.today())])
 
 @app.route('/terms')
 def terms():
