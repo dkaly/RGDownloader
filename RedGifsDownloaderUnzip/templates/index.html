@@ -41,11 +41,11 @@
 
     /* FIXED: Added proper flex layout to push footer to bottom */
     .overlay {
-        background-color: rgba(0, 0, 0, 0.75);
-        display: flex;
-        flex-direction: column;
-        flex: 1; /* Keep this to expand to fill space */
-        /* Remove min-height: 100% */
+      background-color: rgba(0, 0, 0, 0.75);
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
     }
 
     /* FIXED: Reduced top margin and added responsive padding */
@@ -109,7 +109,7 @@
       padding: 1rem;
       background-color: rgba(10, 10, 10, 0.8);
       font-size: 0.9rem;
-      /* Remove margin-top: auto from here */
+      margin-top: auto;
     }
 
     .footer a {
@@ -139,48 +139,46 @@
     /* Responsive adjustments for mobile */
     @media (max-width: 768px) {
       body {
-        background-size: 140% 140%; /* 40% zoom increase */
+        background-size: 140% 140%; /* Only mobile background zoom */
         background-position: center center;
       }
       .overlay {
-          min-height: auto;
-          height: auto;
+        min-height: 100vh; /* Force full height */
       }
       .container {
-          margin: 5px auto 0;
-          padding: 1rem;
+        margin: 5px auto 0;
+        padding: 1rem;
       }
       
       .mobile-banner {
-          margin: 5px 0 0 0;
+        margin: 5px 0 0 0;
       }
       
       .download-counter {
-          margin-bottom: 10px; /* Reduce from 30px */
+        margin-bottom: 30px;
       }
       
+      .footer {
+        margin-top: auto;
+      }
       
       h1 {
-          font-size: 1.5rem;
-          margin-bottom: 0.8rem;
+        font-size: 1.5rem;
+        margin-bottom: 0.8rem;
       }
       
       p.instructions {
-          font-size: 0.85rem;
-          margin-bottom: 1.2rem;
+        font-size: 0.85rem;
+        margin-bottom: 1.2rem;
       }
-  } /* Mobile query ends here */
-  
-  /* Desktop-only styles */
-  @media (min-width: 769px) {
-      .overlay {
-          min-height: 100vh; /* Ensure full height on desktop */
-      }
-      .container {
-          margin: 30px auto 0;
-      }
-  }
+    }
 
+    /* Desktop-only larger margin */
+    @media (min-width: 769px) {
+        .container {
+            margin: 30px auto 0;
+        }
+    }
     
   </style>
 </head>
