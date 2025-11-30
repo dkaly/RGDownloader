@@ -151,52 +151,6 @@
         margin: 0 auto;
         overflow: hidden; /* Prevent any overflow */
     }
-    /* Success download popup start */
-    .success-popup {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 10000;
-    }
-    
-    .popup-content {
-        background: rgba(20, 20, 20, 0.95);
-        padding: 2rem;
-        border-radius: 12px;
-        max-width: 400px;
-        text-align: center;
-        position: relative;
-        box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
-        border: 2px solid #ff4c4c;
-    }
-    
-    .close-btn {
-        position: absolute;
-        top: 10px;
-        right: 15px;
-        background: none;
-        border: none;
-        color: #ff7777;
-        font-size: 1.5rem;
-        cursor: pointer;
-    }
-    
-    .download-another-btn {
-        padding: 0.75rem 1.5rem;
-        background: linear-gradient(to right, #8b0000, #ff0000);
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1rem;
-        margin-top: 1rem;
-    }  /* Success download popup end */
     
 
     /* Responsive adjustments for mobile */
@@ -320,32 +274,13 @@
     <div class="footer">
       <a href="/terms">Terms of Service</a> | <a href="/dmca">DMCA Policy</a>
     </div>
+
     
-  </div> <!-- This closes the .overlay div -->
-    <!-- Success Popup -->
-  <div class="success-popup" style="display: none;">
-      <div class="popup-content">
-          <button class="close-btn">×</button>
-          <h3>✅ Download Successful!</h3>
-          <p>Your video has been downloaded successfully.</p>
-          <button class="download-another-btn">Download Another?</button>
-      </div>
+
   </div>
-
-
-  <script>
-  function showSuccessPopup() {
-      document.querySelector('.success-popup').style.display = 'flex';
-  }
-  
-  document.querySelector('.close-btn').addEventListener('click', function() {
-      document.querySelector('.success-popup').style.display = 'none';
-  });
-  
-  document.querySelector('.download-another-btn').addEventListener('click', function() {
-      window.location.href = '/';
-  });
-  </script>
 
 </body>
 </html>
+
+
+
