@@ -327,8 +327,8 @@
 
         if (!resp.ok || data.status !== 'ready') {
           showToast(data.message || 'Processing failed. Try again.');
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Download Video';
+          //submitBtn.disabled = false;
+          //submitBtn.textContent = 'Download Video';
           return;
         }
 
