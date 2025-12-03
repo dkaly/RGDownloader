@@ -39,7 +39,6 @@
       flex-direction: column;
     }
 
-    /* FIXED: Added proper flex layout to push footer to bottom */
     .overlay {
       background-color: rgba(0, 0, 0, 0.75);
       min-height: 100%;
@@ -48,7 +47,6 @@
       flex: 1;
     }
 
-    /* FIXED: Reduced top margin and added responsive padding */
     .container {
       max-width: 500px;
       margin: 10px auto 0;
@@ -63,7 +61,6 @@
       padding: 3px 0 1px 0;
     }
 
-    /* FIXED: Reduced mobile banner margin */
     .mobile-banner {
       width: 100%;
       text-align: center;
@@ -103,7 +100,6 @@
       font-size: 1rem;
     }
 
-    /* FIXED: Footer now sticks to bottom properly */
     .footer {
       text-align: center;
       padding: 1rem;
@@ -135,78 +131,69 @@
       margin-top: 10px;
       margin-bottom: 10px;
     }
-    /* Video ad container */
-    .video-ad-container {
-        margin: 0 auto 5px; /* Center and add space below */
-        text-align: center; /* Center the ad content */
-        width: 100%; /* Full width but content centered */
-        max-width: 600px;
-    }
-    .sticky-banner {
-        width: 100%;
-        max-width: 900px; /* Width restriction */
-        height: 250px; /* Height restriction */
-        text-align: center;
-        background: transparent;
-        margin: 0 auto;
-        overflow: hidden; /* Prevent any overflow */
-    }
-    
 
-    /* Responsive adjustments for mobile */
+    /* small centered modal */
+    #downloadPopup {
+      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.6); /* slight darken */
+    }
+    .popup-box {
+      width: 90%;
+      max-width: 420px;
+      background: rgba(20,20,20,0.98);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255,0,0,0.25);
+      color: #fff;
+    }
+    .popup-box h3 {
+      color: #ff4c4c;
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+    .popup-box p { margin: 0 0 12px; color: #ddd; }
+    .popup-btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: linear-gradient(to right, #8b0000, #ff0000);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* small toast for errors */
+    #statusToast {
+      display:none;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      z-index: 10000;
+      font-size: 14px;
+    }
+
     @media (max-width: 768px) {
-       .video-ad-container {
-          display: none; /* Hide video ad on mobile */
-      }
-      .sticky-banner { /* hide banner on mobile*/
-          display: none;
-      }
-      body {
-        background-size: 140% 140%;
-        background-position: center center;
-      }
-      .overlay {
-          min-height: auto; /* Remove forced height */
-          height: auto; /* Let content determine height */
-      }
-      .container {
-          margin: 5px auto 0;
-          padding: 1rem;
-      }
-      
-      .mobile-banner {
-          margin: 5px 0 0 0;
-      }
-      
-      .download-counter {
-          margin-bottom: 10px; /* Reduce space */
-      }
-      
-      .footer {
-          margin-top: auto;
-      }
-      
-      h1 {
-          font-size: 1.5rem;
-          margin-bottom: 0.8rem;
-      }
-      
-      p.instructions {
-          font-size: 0.85rem;
-          margin-bottom: 1.2rem;
-      }
+      body { background-size: 140% 140%; background-position: center center; }
+      .overlay { min-height: auto; height:auto; }
+      .container { margin: 5px auto 0; padding: 1rem; }
+      .mobile-banner { margin: 5px 0 0 0; }
+      .download-counter { margin-bottom: 10px; }
     }
-
-    /* Desktop-only larger margin */
-    @media (min-width: 769px) {
-        .container {
-            margin: 30px auto 0;
-        }
-        .ad-wrapper {
-            display: none;
-        }
-    }
-    
   </style>
 </head>
 
@@ -217,7 +204,7 @@
     <h2 style="color: white; margin: 0;">{{ header_message }}</h2>
   </div>
 
-  <!-- FIXED: Reduced margin on mobile banner -->
+  <!-- Exoclick Mobile Banner (kept as-is) -->
   <div class="ad-wrapper">
     <div class="mobile-banner">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
@@ -245,40 +232,122 @@
         {% endif %}
       {% endwith %}
 
-      <form method="POST">
-        <input type="text" name="url" placeholder="Paste your RedGifs video link here..." required>
-        <button type="submit">Download Video</button>
+      <!-- UPDATED: form uses id so JS can intercept it -->
+      <form id="downloadForm">
+        <input id="urlInput" type="text" name="url" placeholder="Paste your RedGifs video link here..." required>
+        <button id="submitBtn" type="submit">Download Video</button>
       </form>
     </div>
 
-    <!-- FIXED: Added proper class for download counter -->
     <div class="download-counter">
       Downloads today: {{ downloads_today }}
     </div>
-    
-    <!-- Video Ad Placement -->
+
+    <!-- video ad placement (kept as-is) -->
     <div class="video-ad-container">
-      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script> 
-      <ins class="eas6a97888e37" data-zoneid="5781820"></ins> 
+      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
+      <ins class="eas6a97888e37" data-zoneid="5781820"></ins>
       <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
 
-    <!-- Sticky Banner - PC Only -->
+    <!-- sticky banner (kept as-is) -->
     <div class="sticky-banner">
-      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script> 
-      <ins class="eas6a97888e17" data-zoneid="5782248"></ins>  
+      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
+      <ins class="eas6a97888e17" data-zoneid="5782248"></ins>
       <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
 
-    <!-- FIXED: Footer now properly sticks to bottom -->
     <div class="footer">
       <a href="/terms">Terms of Service</a> | <a href="/dmca">DMCA Policy</a>
     </div>
 
-    
-
   </div>
 
+  <!-- SMALL POPUP OVERLAY (hidden until ready) -->
+  <div id="downloadPopup" aria-hidden="true">
+    <div class="popup-box">
+      <h3>Your video is ready to download.</h3>
+      <p>Click the button below 😏</p>
+      <button id="finalDownloadBtn" class="popup-btn">Click me to download 😏</button>
+    </div>
+  </div>
+
+  <!-- small status toast -->
+  <div id="statusToast"></div>
+
+  <script>
+    const form = document.getElementById('downloadForm');
+    const urlInput = document.getElementById('urlInput');
+    const popup = document.getElementById('downloadPopup');
+    const finalBtn = document.getElementById('finalDownloadBtn');
+    const toast = document.getElementById('statusToast');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showToast(msg, timeout = 4000) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, timeout);
+    }
+
+    function showPopup(downloadUrl) {
+      popup.style.display = 'flex';
+      popup.setAttribute('aria-hidden', 'false');
+
+      finalBtn.onclick = function () {
+        // start actual download in same tab
+        window.location.href = downloadUrl;
+        popup.style.display = 'none';
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) {
+        showToast('Please paste a video link');
+        return;
+      }
+
+      // Disable button while processing
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      try {
+        // send form as form-urlencoded
+        const formData = new FormData();
+        formData.append('url', url);
+
+        const resp = await fetch('/process', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || data.status !== 'ready') {
+          showToast(data.message || 'Processing failed. Try again.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Download Video';
+          return;
+        }
+
+        const fileId = data.file_id;
+        const downloadUrl = `/download/${fileId}`;
+
+        // show the popup for final download
+        showPopup(downloadUrl);
+
+        // re-enable button and reset text
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Download Video';
+      } catch (err) {
+        console.error(err);
+        showToast('Network error. Try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Download Video';
+      }
+    });
+  </script>
 </body>
 </html>
 
