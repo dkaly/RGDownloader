@@ -257,6 +257,14 @@
       <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
 
+    <!-- mobile interspatial after download -->
+    <div id="interstitial-container" style="display:none;">
+      <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js"></script> 
+      <ins class="eas6a97888e33" data-zoneid="5788794"></ins> 
+      <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
+    </div>
+
+
     <!-- sticky banner (kept as-is) -->
     <div class="sticky-banner">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
@@ -282,6 +290,22 @@
 
   <!-- small status toast -->
   <div id="statusToast"></div>
+
+  <script>
+  document.getElementById("finalDownloadBtn").addEventListener("click", function () {
+  
+      // Small delay so the download begins first
+      setTimeout(function () {
+          // Show the interstitial ad
+          AdProvider = window.AdProvider || [];
+          AdProvider.push({
+              serve: {},
+              container: document.querySelector("#interstitial-container")
+          });
+      }, 700); // 0.7 seconds feels natural
+  });
+    
+  </script>
 
   <script>
     const form = document.getElementById('downloadForm');
