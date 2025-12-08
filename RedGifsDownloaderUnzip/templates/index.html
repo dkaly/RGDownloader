@@ -268,7 +268,6 @@
       <!-- Interstitial will be triggered manually after final download -->
     </div>
 
-
     <!-- sticky banner (kept as-is) -->
     <div class="sticky-banner">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
@@ -295,20 +294,25 @@
   <!-- small status toast -->
   <div id="statusToast"></div>
 
+  <!-- ✅ Unified final download + interstitial handler -->
   <script>
   document.getElementById("finalDownloadBtn").addEventListener("click", function () {
-  
-      // Small delay so the download begins first
-      setTimeout(function () {
-          // Show the interstitial ad
-          AdProvider = window.AdProvider || [];
-          AdProvider.push({
-              serve: {},
-              container: document.querySelector("#interstitial-container")
-          });
-      }, 700); // 0.7 seconds feels natural
+
+      // 1. Trigger ad immediately (required for mobile)
+      AdProvider = window.AdProvider || [];
+      AdProvider.push({
+          serve: {},
+          container: document.querySelector("#interstitial-container")
+      });
+
+      // 2. Start the actual download
+      if (window.currentDownloadUrl) {
+          window.location.href = window.currentDownloadUrl;
+      }
+
+      // 3. Close popup
+      document.getElementById("downloadPopup").style.display = "none";
   });
-    
   </script>
 
   <script>
@@ -329,11 +333,8 @@
       popup.style.display = 'flex';
       popup.setAttribute('aria-hidden', 'false');
 
-      finalBtn.onclick = function () {
-        // start actual download in same tab
-        window.location.href = downloadUrl;
-        popup.style.display = 'none';
-      }
+      // store URL globally (for unified click handler)
+      window.currentDownloadUrl = downloadUrl;
     }
 
     form.addEventListener('submit', async (e) => {
@@ -362,8 +363,6 @@
 
         if (!resp.ok || data.status !== 'ready') {
           showToast(data.message || 'Processing failed. Try again.');
-          //submitBtn.disabled = false;
-          //submitBtn.textContent = 'Download Video';
           return;
         }
 
@@ -386,6 +385,3 @@
   </script>
 </body>
 </html>
-
-
-
