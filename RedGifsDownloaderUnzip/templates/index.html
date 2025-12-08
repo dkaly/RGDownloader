@@ -143,7 +143,7 @@
       z-index: 9999;
       align-items: center;
       justify-content: center;
-      background: rgba(0,0,0,0.6); /* slight darken */
+      background: rgba(0,0,0,0.6);
     }
     .popup-box {
       width: 90%;
@@ -172,7 +172,6 @@
       font-size: 16px;
     }
 
-    /* small toast for errors */
     #statusToast {
       display:none;
       position: fixed;
@@ -197,11 +196,8 @@
         display: none;
       }
     }
-    /* Hide mobile banner on desktop */
     @media (min-width: 769px) {
-      .ad-wrapper {
-        display: none;
-      }
+      .ad-wrapper { display: none; }
     }
 
   </style>
@@ -243,7 +239,6 @@
         {% endif %}
       {% endwith %}
 
-      <!-- UPDATED: form uses id so JS can intercept it -->
       <form id="downloadForm">
         <input id="urlInput" type="text" name="url" placeholder="Paste your RedGifs video link here..." required>
         <button id="submitBtn" type="submit">Download Video</button>
@@ -254,21 +249,17 @@
       Downloads today: {{ downloads_today }}
     </div>
 
-    <!-- video ad placement (kept as-is) -->
     <div class="video-ad-container">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
       <ins class="eas6a97888e37" data-zoneid="5781820"></ins>
       <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
 
-    <!-- mobile interspatial after download -->
     <div id="interstitial-container" style="display:none;">
-      <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js"></script> 
-      <ins class="eas6a97888e33" data-zoneid="5788794"></ins> 
-      <!-- Interstitial will be triggered manually after final download -->
+      <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js"></script>
+      <ins class="eas6a97888e33" data-zoneid="5788794"></ins>
     </div>
 
-    <!-- sticky banner (kept as-is) -->
     <div class="sticky-banner">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
       <ins class="eas6a97888e17" data-zoneid="5782248"></ins>
@@ -281,107 +272,95 @@
 
   </div>
 
-  <!-- SMALL POPUP OVERLAY (hidden until ready) -->
   <div id="downloadPopup" aria-hidden="true">
     <div class="popup-box">
       <h3>Your video is ready to download.</h3>
       <p>Click the button below 😏</p>
-      <div style="height: 6px;"></div> 
+      <div style="height: 6px;"></div>
       <button id="finalDownloadBtn" class="popup-btn">Click me to download 😏</button>
     </div>
   </div>
 
-  <!-- small status toast -->
   <div id="statusToast"></div>
 
-  <!-- ✅ Unified final download + interstitial handler -->
   <script>
-  document.getElementById("finalDownloadBtn").addEventListener("click", function () {
+  const finalBtn = document.getElementById("finalDownloadBtn");
 
-      // 1. Trigger ad immediately (required for mobile)
+  finalBtn.addEventListener("click", function () {
+      // Trigger the interstitial ad first
       AdProvider = window.AdProvider || [];
       AdProvider.push({
           serve: {},
           container: document.querySelector("#interstitial-container")
       });
 
-      // 2. Start the actual download
-      if (window.currentDownloadUrl) {
-          window.location.href = window.currentDownloadUrl;
-      }
-
-      // 3. Close popup XX keep popup open so interstial ad can register click and open
-      //document.getElementById("downloadPopup").style.display = "none";
+      // Delay the download slightly to ensure ad registers
+      setTimeout(() => {
+          if (window.currentDownloadUrl) {
+              window.location.href = window.currentDownloadUrl;
+          }
+      }, 500);
   });
-  </script>
 
-  <script>
-    const form = document.getElementById('downloadForm');
-    const urlInput = document.getElementById('urlInput');
-    const popup = document.getElementById('downloadPopup');
-    const finalBtn = document.getElementById('finalDownloadBtn');
-    const toast = document.getElementById('statusToast');
-    const submitBtn = document.getElementById('submitBtn');
+  const form = document.getElementById('downloadForm');
+  const urlInput = document.getElementById('urlInput');
+  const popup = document.getElementById('downloadPopup');
+  const toast = document.getElementById('statusToast');
+  const submitBtn = document.getElementById('submitBtn');
 
-    function showToast(msg, timeout = 4000) {
-      toast.textContent = msg;
-      toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, timeout);
+  function showToast(msg, timeout = 4000) {
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, timeout);
+  }
+
+  function showPopup(downloadUrl) {
+    popup.style.display = 'flex';
+    popup.setAttribute('aria-hidden', 'false');
+    window.currentDownloadUrl = downloadUrl;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = urlInput.value.trim();
+    if (!url) {
+      showToast('Please paste a video link');
+      return;
     }
 
-    function showPopup(downloadUrl) {
-      popup.style.display = 'flex';
-      popup.setAttribute('aria-hidden', 'false');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Processing...';
 
-      // store URL globally (for unified click handler)
-      window.currentDownloadUrl = downloadUrl;
-    }
+    try {
+      const formData = new FormData();
+      formData.append('url', url);
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = urlInput.value.trim();
-      if (!url) {
-        showToast('Please paste a video link');
+      const resp = await fetch('/process', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok || data.status !== 'ready') {
+        showToast(data.message || 'Processing failed. Try again.');
         return;
       }
 
-      // Disable button while processing
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Processing...';
+      const fileId = data.file_id;
+      const downloadUrl = `/download/${fileId}`;
 
-      try {
-        // send form as form-urlencoded
-        const formData = new FormData();
-        formData.append('url', url);
+      showPopup(downloadUrl);
 
-        const resp = await fetch('/process', {
-          method: 'POST',
-          body: formData,
-        });
-
-        const data = await resp.json();
-
-        if (!resp.ok || data.status !== 'ready') {
-          showToast(data.message || 'Processing failed. Try again.');
-          return;
-        }
-
-        const fileId = data.file_id;
-        const downloadUrl = `/download/${fileId}`;
-
-        // show the popup for final download
-        showPopup(downloadUrl);
-
-        // re-enable button and reset text
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Download Video';
-      } catch (err) {
-        console.error(err);
-        showToast('Network error. Try again.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Download Video';
-      }
-    });
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Download Video';
+    } catch (err) {
+      console.error(err);
+      showToast('Network error. Try again.');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Download Video';
+    }
+  });
   </script>
 </body>
 </html>
