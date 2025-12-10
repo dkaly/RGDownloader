@@ -59,19 +59,8 @@
     .video-ad-container {
       width: 100%;
       display: flex;
-      justify-content: center; 
-      align-items: center;
+      justify-content: center; /* centers horizontally */
       margin: 20px 0;
-    }
-    .video-ad-container ins {
-      display: block !important;
-      max-width: 500px !important; /* limits size on desktop */
-      width: 100% !important;
-    }
-    .video-ad-container ins iframe {
-      max-width: 500px !important;
-      width: 100% !important;
-      height: auto !important; /* preserves aspect ratio */
     }
 
     .ad-wrapper {
@@ -268,9 +257,14 @@
     </div>
 
     <div class="video-ad-container">
+      <ins class="eas6a97888e37"
+           data-zoneid="5781820"
+           style="display:block; max-width:500px; margin:0 auto;">
+      </ins>
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
-      <ins class="eas6a97888e37" data-zoneid="5781820"></ins>
-      <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
+      <script>
+        (AdProvider = window.AdProvider || []).push({"serve": {}});
+      </script>
     </div>
 
     <div id="interstitial-container" style="display:none;">
