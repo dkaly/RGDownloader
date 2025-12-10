@@ -63,10 +63,15 @@
       align-items: center;
       margin: 20px 0;
     }
-    .video-ad-container iframe {
+    .video-ad-container ins {
+      display: block !important;
+      max-width: 500px !important; /* limits size on desktop */
+      width: 100% !important;
+    }
+    .video-ad-container ins iframe {
       max-width: 500px !important;
       width: 100% !important;
-      height: auto !important;
+      height: auto !important; /* preserves aspect ratio */
     }
 
     .ad-wrapper {
