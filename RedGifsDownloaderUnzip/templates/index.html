@@ -66,18 +66,6 @@
       text-align: center;
       margin: 0;
     }
-    .video-ad-container {
-      width: 100%;
-      display: flex;
-      justify-content: center;   /* centers horizontally */
-      align-items: center;        /* keeps it vertically centered in its container */
-      margin: 20px 0;
-      text-align: center;
-    }
-    .video-ad-container ins {
-      display: inline-block !important;   /* ensures the ad keeps its size */
-      margin: 0 auto;
-    }
 
     h1 {
       text-align: center;
@@ -210,10 +198,7 @@
     }
     @media (min-width: 769px) {
       .ad-wrapper { display: none; }
-      .sticky-banner { display: none; }
-      
     }
-    
 
   </style>
 </head>
@@ -266,30 +251,21 @@
     </div>
 
     <div class="video-ad-container">
-      <ins class="eas6a97888e37"
-           data-zoneid="5781820"
-           style="display:block;width:300px;height:250px;margin:0 auto;">
-      </ins>
+      <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
+      <ins class="eas6a97888e37" data-zoneid="5781820"></ins>
+      <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
-    
-    <script type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
-    <script>
-      (AdProvider = window.AdProvider || []).push({"serve": {}});
-    </script>
-
 
     <div id="interstitial-container" style="display:none;">
       <script async type="application/javascript" src="https://a.pemsrv.com/ad-provider.js"></script>
       <ins class="eas6a97888e33" data-zoneid="5788794"></ins>
     </div>
 
-    <!--
-    <div class="sticky-banner"> 
+    <div class="sticky-banner">
       <script async type="application/javascript" src="https://a.magsrv.com/ad-provider.js"></script>
       <ins class="eas6a97888e17" data-zoneid="5782248"></ins>
       <script>(AdProvider = window.AdProvider || []).push({"serve": {}});</script>
     </div>
-    -->
 
     <div class="footer">
       <a href="/terms">Terms of Service</a> | <a href="/dmca">DMCA Policy</a>
@@ -389,5 +365,3 @@
   </script>
 </body>
 </html>
-
-
