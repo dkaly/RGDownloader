@@ -281,6 +281,9 @@
       <a id="finalDownloadBtn" href="#" class="popup-btn">Click me to download 😏</a>   <!-- change button to <a> for trigger link -->
     </div>
   </div>
+  
+  <script async src="https://a.magsrv.com/ad-provider.js"></script>
+
 
   <div id="statusToast"></div>
 
@@ -291,7 +294,7 @@
       e.preventDefault();
 
       // REQUIRED for ExoClick detection
-      AdProvider = window.AdProvider || [];
+      window.AdProvider = window.AdProvider || [];
       AdProvider.push({ serve: {} });
   
       // Allow ad to open first, then download
