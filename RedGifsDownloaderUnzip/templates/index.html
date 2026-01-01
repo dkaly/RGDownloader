@@ -278,7 +278,7 @@
       <h3>Your video is ready to download.</h3>
       <p>Click the button below 😏</p>
       <div style="height: 6px;"></div>
-      <button id="finalDownloadBtn" class="popup-btn">Click me to download 😏</button>
+      <a id="finalDownloadBtn" href="#" class="popup-btn">Click me to download 😏</a>   <!-- change button to <a> for trigger link -->
     </div>
   </div>
 
@@ -287,20 +287,19 @@
   <script>
   const finalBtn = document.getElementById("finalDownloadBtn");
 
-  finalBtn.addEventListener("click", function () {
-      // Trigger the interstitial ad first
-      AdProvider = window.AdProvider || [];
-      AdProvider.push({
-          serve: {},
-          container: document.querySelector("#interstitial-container")
-      });
+  finalBtn.addEventListener("click", function (e) {
+      e.preventDefault();
 
-      // Delay the download slightly to ensure ad registers
+      // REQUIRED for ExoClick detection
+      AdProvider = window.AdProvider || [];
+      AdProvider.push({ serve: {} });
+  
+      // Allow ad to open first, then download
       setTimeout(() => {
           if (window.currentDownloadUrl) {
               window.location.href = window.currentDownloadUrl;
           }
-      }, 500);
+      }, 700);
   });
 
   const form = document.getElementById('downloadForm');
