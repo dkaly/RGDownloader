@@ -52,7 +52,7 @@ def is_mobile_request():
 def index():
     return render_template(
         'index.html',
-        header_message=" Fast downloads are back!⚡️ Larger downloads may take up to 20 seconds due to high traffic :) ",
+        header_message=" ATTENTION: Due to high costs i have to downgrade the site. It will have a longer startup(~30sec) but function as normal. Sorry :/ ",
         downloads_today=download_counts[str(date.today())]
     )
 
