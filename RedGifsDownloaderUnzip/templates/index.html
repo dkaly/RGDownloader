@@ -221,9 +221,9 @@
   <div class="overlay">
 
     <div class="container">
-      <h1>RedGifs Downloader</h1>
-      <p class="instructions">Simply paste the RedGifs link and click download to get your video with sound</p>
-      <p class="instructions">Please make sure it follows this format: www.redgifs.com/watch/...</p>
+      <h1>RG Downloader</h1>
+      <p class="instructions">Simply paste the videos link and click download to get your video with sound</p>
+      <p class="instructions">On the video you choose click "Share" -> "Copy Link" then paste it here</p>
 
       {% with messages = get_flashed_messages() %}
         {% if messages %}
@@ -239,7 +239,7 @@
       {% endwith %}
 
       <form id="downloadForm">
-        <input id="urlInput" type="text" name="url" placeholder="Paste your RedGifs video link here..." required>
+        <input id="urlInput" type="text" name="url" placeholder="Paste your video link here..." required>
         <button id="submitBtn" type="submit">Download Video</button>
       </form>
     </div>
