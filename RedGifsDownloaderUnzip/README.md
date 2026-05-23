@@ -1,4 +1,4 @@
-# RedGifsDownloader
+# RGDownloader
 
 A simple Flask web app where users can paste a video link, and download it as an MP4 using yt-dlp and ffmpeg.
 
