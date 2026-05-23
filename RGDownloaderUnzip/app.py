@@ -73,7 +73,7 @@ def process_download():
         return jsonify({"status": "error", "message": "Please paste the GIF link, not a profile link."}), 400
 
     if "pub.com" in url or "youtube.com" in url:
-        return jsonify({"status": "error", "message": "Only RedGifs links are allowed."}), 400
+        return jsonify({"status": "error", "message": "Only RedGifs links are allowed"}), 400
 
     try:
         app.logger.info("=== AJAX PROCESS STARTED ===")
