@@ -19,7 +19,7 @@ download_counts = defaultdict(int)
 app.secret_key = 'your-secret-key'
 
 # Rate limiting
-limiter = Limiter(get_remote_address, app=app, default_limits=["10 per minute"])
+limiter = Limiter(get_remote_address, app=app, default_limits=["5 per minute"])
 
 # Security: block scanners
 @app.before_request
@@ -52,7 +52,7 @@ def is_mobile_request():
 def index():
     return render_template(
         'index.html',
-        header_message=" Im making some visual changes but it will still function as normal. 🙂 ",
+        header_message=" Works with TikTok, Youtube, Twitter, and more. ",
         downloads_today=download_counts[str(date.today())]
     )
 
@@ -69,11 +69,11 @@ def process_download():
         return jsonify({"status": "error", "message": "No URL provided"}), 400
 
     # Simple validation
-    if "redgifs.com/users" in url:
-        return jsonify({"status": "error", "message": "Please paste the GIF link, not a profile link."}), 400
+    if "gifs.com/users" in url:
+        return jsonify({"status": "error", "message": "Please paste the video link, not a profile link."}), 400
 
-    if "pub.com" in url or "youtube.com" in url:
-        return jsonify({"status": "error", "message": "Only RedGifs links are allowed."}), 400
+    if "hub.com" in url:
+        return jsonify({"status": "error", "message": "This link type is not allowed."}), 400
 
     try:
         app.logger.info("=== AJAX PROCESS STARTED ===")
