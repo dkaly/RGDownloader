@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: redgifs-downloader
+    name: rg-downloader
     env: python
     buildCommand: ""
     startCommand: "python app.py"
