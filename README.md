@@ -34,3 +34,11 @@ Frontend:
 - JavaScript (Fetch API, DOM manipulation)
 Deployment:
 - Render.com
+
+---
+
+## Privacy & Security
+- No user data is stored
+- No API keys or external services
+- Video processing is temporary
+- All files are deleted after download
