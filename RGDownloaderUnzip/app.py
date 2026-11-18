@@ -52,7 +52,7 @@ def is_mobile_request():
 def index():
     return render_template(
         'index.html',
-        header_message=" Works with TikTok, Youtube, Twitter, and more. ",
+        header_message=" Works with TikTok, Youtube, and more. ",
         downloads_today=download_counts[str(date.today())]
     )
 
@@ -74,6 +74,13 @@ def process_download():
 
     if "hub.com" in url:
         return jsonify({"status": "error", "message": "This link type is not allowed."}), 400
+
+    url_lower = url.lower()
+    if "twitter.com" in url_lower or "://x.com" in url_lower or url_lower.startswith("x.com") or "t.co/" in url_lower:
+        return jsonify({
+            "status": "error",
+            "message": "Twitter/X videos are temporarily unavailable to download"
+        }), 400
 
     try:
         app.logger.info("=== AJAX PROCESS STARTED ===")
