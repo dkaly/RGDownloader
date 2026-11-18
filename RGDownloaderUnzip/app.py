@@ -92,7 +92,6 @@ def process_download():
         start_time = time.time()
 
         # Step 1: Download
-        # TikTok (and some others) need browser TLS impersonation via curl_cffi.
         ydl_opts_download = {
             'format': 'best[height<=720]/best[height<=1080]/best',
             'outtmpl': temp_path,
@@ -100,8 +99,16 @@ def process_download():
             'no_warnings': True,
             'noprogress': True,
             'no_color': True,
-            'impersonate': 'chrome',
         }
+
+        # TikTok needs browser TLS impersonation. Must be an ImpersonateTarget
+        # object (a plain string crashes yt-dlp with an empty AssertionError).
+        if 'tiktok.com' in url_lower or 'vt.tiktok.com' in url_lower:
+            try:
+                from yt_dlp.networking.impersonate import ImpersonateTarget
+                ydl_opts_download['impersonate'] = ImpersonateTarget(client='chrome')
+            except Exception as impersonate_err:
+                app.logger.warning(f"TikTok impersonation unavailable: {impersonate_err}")
 
         # Optional residential/datacenter proxy for sites that block Render IPs.
         proxy = os.environ.get('YTDLP_PROXY', '').strip()
@@ -170,7 +177,7 @@ def process_download():
 
     except Exception as e:
         app.logger.error("❌ PROCESS FAILED")
-        app.logger.error(str(e))
+        app.logger.error("%s: %s", type(e).__name__, e or repr(e))
         return jsonify({"status": "error", "message": "Processing failed. Try again later."}), 500
 
 
