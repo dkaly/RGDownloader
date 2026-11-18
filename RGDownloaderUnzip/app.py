@@ -92,6 +92,7 @@ def process_download():
         start_time = time.time()
 
         # Step 1: Download
+        # TikTok (and some others) need browser TLS impersonation via curl_cffi.
         ydl_opts_download = {
             'format': 'best[height<=720]/best[height<=1080]/best',
             'outtmpl': temp_path,
@@ -99,7 +100,13 @@ def process_download():
             'no_warnings': True,
             'noprogress': True,
             'no_color': True,
+            'impersonate': 'chrome',
         }
+
+        # Optional residential/datacenter proxy for sites that block Render IPs.
+        proxy = os.environ.get('YTDLP_PROXY', '').strip()
+        if proxy:
+            ydl_opts_download['proxy'] = proxy
 
         with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
             ydl.download([url])
