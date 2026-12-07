@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://www.redgifs-downloader.org/sitemap.xml
+Sitemap: https://rg-downloader.org/sitemap.xml

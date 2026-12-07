@@ -76,14 +76,16 @@ def process_download():
     if not url:
         return jsonify({"status": "error", "message": "No URL provided"}), 400
 
+    url_lower = url.lower()
+    host = url_lower.split("/")[2] if url_lower.startswith("http") and len(url_lower.split("/")) > 2 else ""
+
     # Simple validation
-    if "gifs.com/users" in url:
+    if "/users/" in url_lower and host.endswith("gifs.com"):
         return jsonify({"status": "error", "message": "Please paste the video link, not a profile link."}), 400
 
-    if "hub.com" in url:
+    if "hub.com" in url_lower:
         return jsonify({"status": "error", "message": "This link type is not allowed."}), 400
 
-    url_lower = url.lower()
     if "twitter.com" in url_lower or "://x.com" in url_lower or url_lower.startswith("x.com") or "t.co/" in url_lower:
         return jsonify({
             "status": "error",
