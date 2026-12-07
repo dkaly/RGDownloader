@@ -94,15 +94,23 @@ def process_download():
         app.logger.info("=== AJAX PROCESS STARTED ===")
 
         video_id = str(uuid.uuid4())
-        temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_temp.mp4")
+        temp_path = os.path.join(DOWNLOAD_DIR, f"{video_id}_src.mp4")
         final_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
         start_time = time.time()
 
         # Step 1: Download
+        # Prefer 1080p. best[height<=1080] picks the highest format at or below
+        # 1080, so a 720p file is only used when the site has nothing better.
+        # 4K is skipped when 1080 exists, because the compressor would scale it
+        # back down after the large download. A single file is preferred so
+        # video and audio are not downloaded twice. noplaylist stops a playlist
+        # or profile link from pulling every video.
         ydl_opts_download = {
-            'format': 'best[height<=720]/best[height<=1080]/best',
-            'outtmpl': temp_path,
+            'format': 'best[height<=1080][ext=mp4]/best[height<=1080]/best[ext=mp4]/best',
+            'outtmpl': os.path.join(DOWNLOAD_DIR, f"{video_id}_src.%(ext)s"),
+            'merge_output_format': 'mp4',
+            'noplaylist': True,
             'quiet': True,
             'no_warnings': True,
             'noprogress': True,
@@ -125,6 +133,25 @@ def process_download():
 
         with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
             ydl.download([url])
+
+        files = [path for path in _job_files(video_id) if not path.endswith('.part')]
+        source = temp_path if temp_path in files else (max(files, key=os.path.getsize) if files else None)
+        if not source:
+            raise Exception("Download failed: temp file missing.")
+        if source != temp_path:
+            subprocess.run([
+                'ffmpeg', '-i', source,
+                '-c', 'copy',
+                '-movflags', '+faststart',
+                '-y', temp_path,
+            ], check=True)
+
+        for path in _job_files(video_id):
+            if path != temp_path:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
 
         if not os.path.exists(temp_path):
             raise Exception("Download failed: temp file missing.")
@@ -186,13 +213,41 @@ def process_download():
     except Exception as e:
         app.logger.error("❌ PROCESS FAILED")
         app.logger.error("%s: %s", type(e).__name__, e or repr(e))
+        _cleanup_download(locals().get("video_id"))
         return jsonify({"status": "error", "message": "Processing failed. Try again later."}), 500
 
+
+
+def _job_files(video_id):
+    if not video_id:
+        return []
+    prefix = f"{video_id}"
+    try:
+        names = os.listdir(DOWNLOAD_DIR)
+    except OSError:
+        return []
+    return [
+        os.path.join(DOWNLOAD_DIR, name)
+        for name in names
+        if name.startswith(prefix)
+    ]
+
+
+def _cleanup_download(video_id):
+    for path in _job_files(video_id):
+        try:
+            if os.path.isfile(path):
+                os.remove(path)
+        except OSError:
+            pass
 
 
 # === Serve File ===
 @app.route('/download/<video_id>')
 def download_file(video_id):
+    if not video_id or any(char not in "0123456789abcdef-" for char in video_id.lower()):
+        return "File expired or missing", 410
+
     file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
 
     if not os.path.exists(file_path):

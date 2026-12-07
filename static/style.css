@@ -121,23 +121,18 @@ body {
   writing-mode: horizontal-tb;
 }
 
-/* —— Main shell with side rails —— */
+/* —— Main shell. Side rails are positioned in the gutters so they
+   cannot collapse the download card into the left column. —— */
 .page-body {
   flex: 1 0 auto;
-  display: grid;
-  grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
-  gap: 1rem;
-  align-items: start;
-  width: min(100%, var(--page-max));
-  margin: 0 auto;
+  align-self: stretch;
+  position: relative;
+  width: 100%;
   padding: 1rem;
 }
 
 .ad-rail {
-  display: flex;
-  justify-content: center;
-  position: sticky;
-  top: 1rem;
+  display: none;
 }
 
 .main {
@@ -145,13 +140,13 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  min-width: 0;
+  width: min(100%, var(--content-max));
+  margin: 0 auto;
   padding: 0.25rem 0 1rem;
 }
 
 .container {
   width: 100%;
-  max-width: var(--content-max);
   padding: 1.5rem;
   background-color: var(--panel);
   border-radius: 12px;
@@ -302,14 +297,27 @@ button[type="submit"]:disabled {
 }
 
 /* —— Responsive —— */
-@media (max-width: 960px) {
-  .page-body {
-    grid-template-columns: 1fr;
-    padding: 0.75rem;
+@media (min-width: 1100px) {
+  .ad-rail {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: 1rem;
+    width: var(--rail-width);
   }
 
-  .ad-rail {
-    display: none;
+  .ad-rail--left {
+    left: max(1rem, calc(50% - (var(--content-max) / 2) - var(--rail-width) - 1.5rem));
+  }
+
+  .ad-rail--right {
+    right: max(1rem, calc(50% - (var(--content-max) / 2) - var(--rail-width) - 1.5rem));
+  }
+}
+
+@media (max-width: 960px) {
+  .page-body {
+    padding: 0.75rem;
   }
 
   .ad-slot {
