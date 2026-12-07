@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Exoclick Verify -->
+  <meta name="6a97888e-site-verification" content="ee3e8e87b860fb3de176a56e148c6c92">
+
+  <link rel="icon" href="/static/favicon.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="/static/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/static/favicon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#000000">
+
+  <title>RedGifs Downloader [WORKING] - Fast & Free MP4 With Sound Downloads in High Quality</title>
+  <meta name="description" content="Download RedGifs videos as MP4 with sound instantly and for free on mobile too. No sign-up. The only working RedGifs downloader.">
+  <meta name="keywords" content="RedGifs, RedGifs downloader, download RedGifs mp4, video converter, fast downloader, reddit, reddit downloader, reddit gif, gif downloader">
+  <meta name="robots" content="index, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h2>{{ header_message }}</h2>
+    </header>
+
+    <!-- Top banner ad (mobile + desktop) -->
+    <div class="ad-slot ad-slot--top" aria-label="Advertisement">
+      <div class="ad-placeholder">Ad banner 728×90 / 320×100</div>
+      <!--
+      <div class="mobile-banner">
+        <ins class="eas6a97888e10" data-zoneid="5781768" style="display:inline-block;width:300px;height:100px;"></ins>
+      </div>
+      -->
+    </div>
+
+    <div class="page-body">
+      <!-- Desktop left rail -->
+      <aside class="ad-rail ad-rail--left" aria-label="Advertisement">
+        <div class="ad-placeholder">Ad<br>160×600</div>
+      </aside>
+
+      <main class="main">
+        <div class="container">
+          <h1>RG Downloader</h1>
+          <p class="instructions">Simply paste the video link and click download to get your video with sound</p>
+          <p class="instructions">On the video you choose click "Share" then "Copy Link" and paste it below</p>
+
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              <div class="flash-message">
+                Please make sure you copied the link from the original site.<br>
+                Press the "Gifs" button on the Reddit post<br>
+                Then once on the site:<br>
+                – Press the 3 dots on the video<br>
+                – Share<br>
+                – Copy Link
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <form id="downloadForm">
+            <input id="urlInput" type="text" name="url" placeholder="Paste your video link here..." required autocomplete="off">
+            <button id="submitBtn" type="submit">Download Video</button>
+          </form>
+        </div>
+
+        <div class="download-counter">
+          Downloads today: {{ downloads_today }}
+        </div>
+
+        <div class="video-ad-container">
+          <ins class="eas6a97888e37" data-zoneid="5781820"></ins>
+        </div>
+
+        <div id="interstitial-container" style="display:none;">
+          <ins class="eas6a97888e33" data-zoneid="5788794"></ins>
+        </div>
+      </main>
+
+      <!-- Desktop right rail -->
+      <aside class="ad-rail ad-rail--right" aria-label="Advertisement">
+        <div class="ad-placeholder">Ad<br>160×600</div>
+      </aside>
+    </div>
+
+    <!-- Bottom banner ad -->
+    <div class="ad-slot ad-slot--bottom" aria-label="Advertisement">
+      <div class="ad-placeholder">Ad banner 728×90 / 320×100</div>
+      <!--
+      <ins class="eas6a97888e17" data-zoneid="5782248"></ins>
+      -->
+    </div>
+
+    <footer class="site-footer">
+      <a href="/terms">Terms of Service</a> |
+      <a href="/dmca">DMCA Policy</a>
+    </footer>
+  </div>
+
+  <div id="downloadPopup" aria-hidden="true">
+    <div class="popup-box">
+      <h3>Your video is ready to download</h3>
+      <p>Click the button below</p>
+      <a id="finalDownloadBtn" href="#" class="popup-btn">Click me to download</a>
+    </div>
+  </div>
+
+  <div id="statusToast"></div>
+
+  <script async src="https://a.magsrv.com/ad-provider.js"></script>
+  <script>
+    window.AdProvider = window.AdProvider || [];
+    AdProvider.push({ serve: {} });
+
+    const finalBtn = document.getElementById("finalDownloadBtn");
+    const form = document.getElementById("downloadForm");
+    const urlInput = document.getElementById("urlInput");
+    const popup = document.getElementById("downloadPopup");
+    const toast = document.getElementById("statusToast");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function resetSubmitBtn() {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Download Video";
+    }
+
+    function showToast(msg, timeout = 4000) {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, timeout);
+    }
+
+    function showPopup(downloadUrl) {
+      popup.style.display = "flex";
+      popup.setAttribute("aria-hidden", "false");
+      window.currentDownloadUrl = downloadUrl;
+    }
+
+    finalBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.AdProvider = window.AdProvider || [];
+      AdProvider.push({ serve: {} });
+
+      setTimeout(() => {
+        if (window.currentDownloadUrl) {
+          window.location.href = window.currentDownloadUrl;
+        }
+      }, 700);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) {
+        showToast("Please paste a video link");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Processing...";
+
+      try {
+        const formData = new FormData();
+        formData.append("url", url);
+
+        const resp = await fetch("/process", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || data.status !== "ready") {
+          showToast(data.message || "Processing failed. Try again.");
+          resetSubmitBtn();
+          return;
+        }
+
+        showPopup(`/download/${data.file_id}`);
+        resetSubmitBtn();
+      } catch (err) {
+        console.error(err);
+        showToast("Network error. Try again.");
+        resetSubmitBtn();
+      }
+    });
+  </script>
+</body>
+</html>

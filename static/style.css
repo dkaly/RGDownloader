@@ -1,0 +1,338 @@
+:root {
+  --bg-overlay: rgba(0, 0, 0, 0.75);
+  --panel: rgba(20, 20, 20, 0.92);
+  --header-bg: #1a1a1a;
+  --footer-bg: rgba(10, 10, 10, 0.92);
+  --text: #ffffff;
+  --text-muted: #c8c8c8;
+  --accent: #ff4c4c;
+  --accent-soft: #ff7777;
+  --danger-bg: rgba(50, 0, 0, 0.5);
+  --danger-text: #ffaaaa;
+  --glow: rgba(255, 0, 0, 0.3);
+  --rail-width: 160px;
+  --banner-height: 90px;
+  --content-max: 520px;
+  --page-max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: #000 url("/static/bg.png") no-repeat center top / cover;
+  overflow-x: hidden;
+}
+
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-overlay);
+}
+
+/* —— Header / Footer —— */
+.site-header,
+.site-footer {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.site-header {
+  background-color: var(--header-bg);
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(255, 76, 76, 0.15);
+}
+
+.site-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.site-footer {
+  background-color: var(--footer-bg);
+  padding: 1rem;
+  font-size: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.site-footer a {
+  color: var(--accent-soft);
+  margin: 0 10px;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+/* —— Ad slots —— */
+.ad-slot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--banner-height);
+  padding: 0.5rem;
+}
+
+.ad-slot--top,
+.ad-slot--bottom {
+  border: none;
+}
+
+.ad-placeholder {
+  width: 100%;
+  max-width: 728px;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #000;
+  border-radius: 6px;
+  color: #000;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: transparent;
+}
+
+.ad-rail .ad-placeholder {
+  width: var(--rail-width);
+  min-height: 600px;
+  max-width: none;
+  writing-mode: horizontal-tb;
+}
+
+/* —— Main shell with side rails —— */
+.page-body {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
+  gap: 1rem;
+  align-items: start;
+  width: min(100%, var(--page-max));
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.ad-rail {
+  display: flex;
+  justify-content: center;
+  position: sticky;
+  top: 1rem;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.25rem 0 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--content-max);
+  padding: 1.5rem;
+  background-color: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.container h1 {
+  margin: 0 0 1rem;
+  text-align: center;
+  color: var(--accent);
+  font-size: 1.75rem;
+}
+
+.instructions {
+  margin: 0 0 0.85rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.instructions:last-of-type {
+  margin-bottom: 1.25rem;
+}
+
+.flash-message {
+  color: var(--danger-text);
+  background-color: var(--danger-bg);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  white-space: pre-line;
+  font-size: 0.95rem;
+}
+
+#downloadForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: rgba(255, 76, 76, 0.55);
+  box-shadow: 0 0 0 2px rgba(255, 76, 76, 0.15);
+}
+
+button[type="submit"],
+.popup-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background: linear-gradient(to right, #8b0000, #ff0000);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+button[type="submit"]:hover:not(:disabled),
+.popup-btn:hover {
+  filter: brightness(1.08);
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.download-counter {
+  text-align: center;
+  color: #000;
+  font-size: 0.9rem;
+}
+
+.video-ad-container {
+  width: 100%;
+  max-width: var(--content-max);
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* —— Modal / toast —— */
+#downloadPopup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 1rem;
+}
+
+.popup-box {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(20, 20, 20, 0.98);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.25);
+  color: #fff;
+}
+
+.popup-box h3 {
+  color: var(--accent);
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.popup-box p {
+  margin: 0 0 12px;
+  color: #ddd;
+}
+
+.popup-btn {
+  display: inline-block;
+  width: auto;
+  padding: 12px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+#statusToast {
+  display: none;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  z-index: 10000;
+  font-size: 14px;
+  max-width: calc(100% - 2rem);
+}
+
+/* —— Responsive —— */
+@media (max-width: 960px) {
+  .page-body {
+    grid-template-columns: 1fr;
+    padding: 0.75rem;
+  }
+
+  .ad-rail {
+    display: none;
+  }
+
+  .ad-slot {
+    min-height: 100px;
+  }
+
+  .ad-placeholder {
+    max-width: 320px;
+    min-height: 100px;
+  }
+
+  body {
+    background-size: cover;
+    background-position: center center;
+  }
+
+  .container {
+    padding: 1.15rem;
+  }
+}
+
+@media (min-width: 961px) {
+  .ad-slot .ad-placeholder {
+    min-height: 90px;
+  }
+}

@@ -5,11 +5,19 @@ import yt_dlp
 import uuid
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from collections import defaultdict
 import subprocess
 import time
 import logging
+
+EASTERN = ZoneInfo("America/New_York")
+
+
+def today_eastern():
+    """Calendar day in US Eastern time (resets at midnight ET, not UTC)."""
+    return datetime.now(EASTERN).date()
 
 # Logging (kept exactly as you wanted)
 logging.basicConfig(level=logging.INFO)
@@ -53,7 +61,7 @@ def index():
     return render_template(
         'index.html',
         header_message=" Works with TikTok, Youtube, and more. ",
-        downloads_today=download_counts[str(date.today())]
+        downloads_today=download_counts[str(today_eastern())]
     )
 
 
@@ -171,7 +179,7 @@ def process_download():
         app.logger.info("─" * 50)
 
         # Count successful downloads
-        download_counts[str(date.today())] += 1
+        download_counts[str(today_eastern())] += 1
 
         return jsonify({"status": "ready", "file_id": video_id}), 200
 

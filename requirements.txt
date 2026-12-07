@@ -3,3 +3,4 @@ yt-dlp[default]
 curl_cffi
 flask-limiter
 pytz
+tzdata
