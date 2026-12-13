@@ -9,6 +9,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from collections import defaultdict
 import subprocess
+import threading
 import time
 import logging
 
@@ -24,6 +25,8 @@ logging.basicConfig(level=logging.INFO)
 app.logger.setLevel(logging.INFO)
 
 download_counts = defaultdict(int)
+download_lock = threading.Lock()
+FFMPEG_TIMEOUT = 180
 app.secret_key = 'your-secret-key'
 
 # Rate limiting
@@ -92,6 +95,19 @@ def process_download():
             "message": "Twitter/X videos are temporarily unavailable to download"
         }), 400
 
+    if not download_lock.acquire(blocking=False):
+        return jsonify({
+            "status": "error",
+            "message": "Server is busy. Try again in a moment."
+        }), 429
+
+    try:
+        return _process_download(url, url_lower)
+    finally:
+        download_lock.release()
+
+
+def _process_download(url, url_lower):
     try:
         app.logger.info("=== AJAX PROCESS STARTED ===")
 
@@ -113,6 +129,7 @@ def process_download():
             'outtmpl': os.path.join(DOWNLOAD_DIR, f"{video_id}_src.%(ext)s"),
             'merge_output_format': 'mp4',
             'noplaylist': True,
+            'socket_timeout': 30,
             'quiet': True,
             'no_warnings': True,
             'noprogress': True,
@@ -146,7 +163,7 @@ def process_download():
                 '-c', 'copy',
                 '-movflags', '+faststart',
                 '-y', temp_path,
-            ], check=True)
+            ], check=True, timeout=FFMPEG_TIMEOUT)
 
         for path in _job_files(video_id):
             if path != temp_path:
@@ -168,18 +185,20 @@ def process_download():
                 final_size = original_size
             else:
                 subprocess.run([
-                    'ffmpeg', '-i', temp_path,
+                    'ffmpeg', '-threads', '1', '-i', temp_path,
+                    '-threads', '2',
                     '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '32',
                     '-c:a', 'copy',
                     '-y', final_path
-                ], check=True)
+                ], check=True, timeout=FFMPEG_TIMEOUT)
                 final_size = os.path.getsize(final_path) / (1024 * 1024)
                 os.remove(temp_path)
         else:
             # Desktop
             if original_size > 10:
                 ffmpeg_args = [
-                    'ffmpeg', '-i', temp_path,
+                    'ffmpeg', '-threads', '1', '-i', temp_path,
+                    '-threads', '2',
                     '-vf', "scale='min(1920,iw)':-2,fps=30",
                     '-c:v', 'libx264',
                     '-preset', 'superfast',
@@ -192,7 +211,7 @@ def process_download():
                     '-y',
                     final_path
                 ]
-                subprocess.run(ffmpeg_args, check=True)
+                subprocess.run(ffmpeg_args, check=True, timeout=FFMPEG_TIMEOUT)
                 final_size = os.path.getsize(final_path) / (1024 * 1024)
                 os.remove(temp_path)
             else:
