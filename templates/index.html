@@ -174,7 +174,7 @@
         const data = await resp.json();
 
         if (!resp.ok || data.status !== "ready") {
-          showToast(data.message || "Processing failed. Try again.");
+          showToast(data.message || "Processing failed. Try again.", 7000);
           resetSubmitBtn();
           return;
         }

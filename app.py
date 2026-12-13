@@ -27,6 +27,10 @@ app.logger.setLevel(logging.INFO)
 download_counts = defaultdict(int)
 download_lock = threading.Lock()
 FFMPEG_TIMEOUT = 180
+MAX_DURATION_SECONDS = 90
+MAX_FILE_BYTES = 80 * 1024 * 1024
+TOO_LONG_MESSAGE = "This video is too long. Only videos up to 90 seconds can be downloaded."
+TOO_LARGE_MESSAGE = "This video is too large. Only videos up to 80 MB can be downloaded."
 app.secret_key = 'your-secret-key'
 
 # Rate limiting
@@ -151,6 +155,20 @@ def _process_download(url, url_lower):
             ydl_opts_download['proxy'] = proxy
 
         with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
+            info = ydl.extract_info(url, download=False)
+
+        duration = info.get('duration') if info else None
+        if duration and duration > MAX_DURATION_SECONDS:
+            app.logger.info(f"Rejected long video ({duration:.0f}s): {url}")
+            return jsonify({"status": "error", "message": TOO_LONG_MESSAGE}), 400
+
+        size = _media_bytes(info)
+        if size and size > MAX_FILE_BYTES:
+            app.logger.info(f"Rejected large video ({size} bytes): {url}")
+            return jsonify({"status": "error", "message": TOO_LARGE_MESSAGE}), 400
+
+        ydl_opts_download['max_filesize'] = MAX_FILE_BYTES
+        with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
             ydl.download([url])
 
         files = [path for path in _job_files(video_id) if not path.endswith('.part')]
@@ -235,8 +253,29 @@ def _process_download(url, url_lower):
         app.logger.error("❌ PROCESS FAILED")
         app.logger.error("%s: %s", type(e).__name__, e or repr(e))
         _cleanup_download(locals().get("video_id"))
-        return jsonify({"status": "error", "message": "Processing failed. Try again later."}), 500
+        message = "Processing failed. Try again later."
+        error_text = str(e).lower()
+        if "max-filesize" in error_text or "larger than max" in error_text:
+            message = TOO_LARGE_MESSAGE
+        status_code = 400 if message == TOO_LARGE_MESSAGE else 500
+        return jsonify({"status": "error", "message": message}), status_code
 
+
+
+def _media_bytes(info):
+    if not info:
+        return None
+    size = info.get('filesize') or info.get('filesize_approx')
+    if size:
+        return size
+    total = 0
+    found = False
+    for fmt in info.get('requested_formats') or []:
+        part = fmt.get('filesize') or fmt.get('filesize_approx')
+        if part:
+            found = True
+            total += part
+    return total if found else None
 
 
 def _job_files(video_id):
